@@ -30,13 +30,13 @@
 body{background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);padding-block:20px 40px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
 .wrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{font-family:var(--display);font-weight:600;font-size:22px}
+.brand{font-family:var(--display);font-weight:600;font-size:15px;color:var(--muted)}
 .tag{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--night);background:var(--night-soft);padding:4px 10px;border-radius:99px}
 .bar{display:flex;gap:6px}.bar i{flex:1;height:6px;border-radius:6px;background:var(--line)}.bar i.on{background:var(--accent)}
 .eyebrow{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
 h1,h2{font-family:var(--display);font-weight:600;line-height:1.12;text-wrap:balance;margin:0}
 h1{font-size:34px}h2{font-size:27px}
-p{margin:0}.muted{color:var(--muted)}
+p{margin:0}.muted{color:var(--muted)}.lead{font-size:18px;color:var(--muted)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px}
 .hero{display:flex;justify-content:center;padding:6px 0}.hero img{height:230px;width:230px;object-fit:contain;padding:18px;border-radius:50%;background:#f6c945}
 .opts{display:flex;flex-direction:column;gap:10px}
@@ -82,7 +82,7 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><span class="brand">Akunaté®</span><span class="tag">Autotest</span></div>
+  <div class="top"><span class="tag">Autotest</span><span class="brand">Akunaté®</span></div>
   <div class="bar" id="bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <main id="view" aria-live="polite"></main>
   <p class="foot">Orientación, no diagnóstico. Akunaté® · Dra. Eliana Rivera</p>
@@ -145,12 +145,12 @@ function render(){
 }
 function inicio(){bar(1);return `<div class="wrap">
  <p class="eyebrow">Autotest · 3 minutos</p>
- <h1>Despierta con energía y recupera el control de tu día</h1>
- <p class="lead"><b>Para profesionales y emprendedores con cansancio constante y somnolencia</b>, incluso si ya probaste de todo y nada te funcionó.</p>
+ <h1>¿Descansas, pero sigues despertándote sin energía?</h1>
+ <p class="lead">Autotest para profesionales y emprendedores que necesitan estar al máximo, pero sienten que su descanso no les permite recuperar la energía que necesitan para su día a día.</p>
  <div class="hero"><img src="${IMG.s2}" alt="Suzzzita bosteza mientras camina, cansada"></div>
- <p>Levantarte sin energía, tener sueño durante el día, despertar con dolor de cabeza o roncar fuerte pueden ser señales de un descanso de mala calidad. Reconocerlas a tiempo te permite actuar antes de que afecten tu salud, tu ánimo y tu concentración.</p>
- <div class="note"><b>Antes de empezar:</b> si tienes un diagnóstico de apnea del sueño severa o una enfermedad crónica (corazón, diabetes), consulta con tu médico antes de iniciar cualquier programa.</div>
- <button class="btn" data-go="experiencia">Descubre si Akunaté es para ti</button></div>`}
+ <p><b>Responde unas preguntas y descubre qué señales relacionadas con tu descanso estás experimentando.</b></p>
+ <button class="btn" data-go="experiencia">Haz el autotest</button>
+ <p class="foot">Si tienes un diagnóstico médico (por ejemplo, apnea del sueño), sigue las indicaciones de tu médico.</p></div>`}
 function experiencia(){bar(2);return `<div class="wrap">
  <p class="eyebrow">Pregunta 1 de 2</p>
  <h2>¿Cómo describes tu experiencia con el sueño durante el último mes?</h2>
@@ -181,9 +181,8 @@ function resultado(){bar(4);
  const LV=["Algunos inconvenientes","Un problema de sueño","Posible trastorno de sueño"];
  const LVR=["1 a 3 señales","4 a 7 señales","8 o más"];
  const LVT=["Reconociste pocas señales. Con buenos hábitos y constancia, tu descanso puede mejorar pronto.","Varias señales se suman. Vale la pena un plan guiado para recuperar un sueño profundo.","Reconociste muchas señales. Te recomendamos consultar con un médico especialista en sueño. Akunaté puede acompañarte como complemento, con conocimiento de tu médico."];
- const seen=new Set();const recs=SYM.filter(s=>S.sym.has(s.id)).filter(s=>!seen.has(s.r[0])&&seen.add(s.r[0]));
  const pimg=P.img?`<img src="${P.img}" alt="${esc(P.n)}">`:`<div class="ph">Conzzzilio<br>ilustración en camino</div>`;
- const msg=encodeURIComponent(`Hola, hice el autotest de Akunaté. Mi perfil: ${P.n}. Señales: ${n}. Quiero empezar mi camino a Capijama y agendar la videollamada.`);
+ const msg=encodeURIComponent(`Hola, hice el autotest de Akunaté. Mi perfil: ${P.n}. Señales: ${n}. Quiero agendar mi videollamada.`);
  return `<div class="wrap">
  <p class="eyebrow">Tu perfil de sueño</p>
  <h1>Tu perfil se parece al de ${esc(P.n)}</h1>
@@ -195,14 +194,9 @@ function resultado(){bar(4);
  <p class="lvlead">Registraste <b>${n} ${n===1?"señal":"señales"} de sueño</b>. Eso te ubica en: <b>${LV[lv]}</b>.</p>
  <ol class="level" aria-label="Escala según el número de señales">${LV.map((l,i)=>`<li class="${i===lv?"on":""}"${i===lv?' aria-current="true"':""}><b>${l}</b><small>${LVR[i]}</small></li>`).join("")}</ol>
  <div class="scale" aria-hidden="true"><span>Menos señales</span><span>Más señales</span></div><p>${LVT[lv]}</p>${S.sym.has("ahogo")?`<div class="note"><b>Importante:</b> despertar con ahogo puede ser una señal de apnea del sueño. Consulta con un médico especialista en sueño; Akunaté te acompaña como complemento, con su conocimiento.</div>`:""}</div>
- <div class="card"><h2 style="font-size:22px">Qué haríamos contigo</h2>${recs.map(s=>`<div class="rec"><h3>${esc(s.r[0])}</h3><p class="muted">${esc(s.r[1])}</p></div>`).join("")}</div>
- <div class="card"><h2 style="font-size:22px">Así trabaja Akunaté</h2><p class="muted">Terapia miofuncional orofacial con pequeños hábitos y atención plena, en tres componentes:</p><ol class="habits"><li><b>Higiene del sueño:</b> rutinas y rituales sencillos para dormir mejor.</li><li><b>Ejercicios orofaciales y orofaríngeos:</b> lengua, labios, mejillas y garganta, para que el aire pase mejor de noche.</li><li><b>Prácticas para el día:</b> respiración, masticación, deglución, lavado nasal, hidratación y postura.</li></ol></div>
- <div class="card"><h2 style="font-size:22px">3 hábitos para empezar desde hoy</h2><ol class="habits"><li><b>Levántate siempre a la misma hora</b>, también el fin de semana. Tu cuerpo aprende cuándo despertar y cuándo tener sueño.</li><li><b>Recibe luz natural apenas te levantes</b>: abre la ventana o sal 5 minutos. La luz le avisa a tu cuerpo que empezó el día.</li><li><b>Apaga las pantallas una hora antes de dormir.</b> Así tu mente baja el ritmo y el sueño llega más fácil.</li></ol>
- <p class="muted">Dale a cada hábito 2 o 3 semanas antes de ver si funciona.</p></div>
- <div class="card"><h2 style="font-size:22px">De ${esc(P.n)} a Capijama: tu siguiente paso</h2><p class="muted">Conversemos por videollamada. Revisamos juntos tu resultado, te mostramos cómo sería tu camino en Akunaté durante 12 semanas y resolvemos tus dudas, sin compromiso.</p></div>
- <a class="btn" href="https://wa.me/${WA}?text=${msg}" target="_blank" rel="noopener">Quiero empezar mi camino a Capijama</a>
- <p class="foot">WhatsApp oficial Akunaté: +57 323 620 9696</p>
- <button class="btn alt" data-reset>Repetir el autotest</button></div>`}
+ <div class="card"><h2 style="font-size:22px">De ${esc(P.n)} a Capijama, tu siguiente paso</h2><p class="muted">Tu resultado es un punto de partida para entender mejor cómo estás descansando. En una videollamada con nuestro equipo podrás conocer cómo trabaja Akunaté, resolver tus dudas y explorar cómo mejorar tu descanso para despertar con más energía, concentrarte y rendir más en tu trabajo y tus proyectos.</p>
+ <a class="btn" href="https://wa.me/${WA}?text=${msg}" target="_blank" rel="noopener">Agenda tu videollamada</a></div>
+ <button class="link" data-reset>Repetir el autotest</button></div>`}
 function bien(){bar(4);return `<div class="wrap">
  <p class="eyebrow">Tu resultado</p>
  <h1>Ya estás en el nivel Capijama: tu reto es mantenerlo</h1>
