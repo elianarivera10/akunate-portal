@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/assets/icon.png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<title>Akunaté® · Entrevista de 30 minutos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
+<style>
+/* Guion de entrevista de 30 min para la Dra. Eliana. El borrador se guarda en este navegador y, al pulsar Guardar, en su hoja privada de Google. El repositorio no contiene datos de ninguna persona. */
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --ink:#16263f; --muted:#56606f; --line:#e6dfd4;
+  --accent:#a8532a; --accent-soft:#fbf0e8; --night:#5b45a0; --night-soft:#efe9fa; --ok:#2f7d4f; --ok-soft:#e6f3ea; --warn:#9a6a00; --warn-soft:#fbf3dc; --alert:#a33a3a; --alert-soft:#f8e6e6;
+  --display:'Newsreader', Georgia, serif; --body:'Atkinson Hyperlegible', Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121a28; --surface:#1b2536; --ink:#eef1f6; --muted:#a9b3c2; --line:#2c3850;
+  --accent:#e9a07a; --accent-soft:#3a2a24; --night:#b9a6f2; --night-soft:#2a2450; --ok:#7fc79a; --ok-soft:#1f3a2a; --warn:#e8c36a; --warn-soft:#3a3220; --alert:#f0a0a0; --alert-soft:#402426; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121a28; --surface:#1b2536; --ink:#eef1f6; --muted:#a9b3c2; --line:#2c3850;
+  --accent:#e9a07a; --accent-soft:#3a2a24; --night:#b9a6f2; --night-soft:#2a2450; --ok:#7fc79a; --ok-soft:#1f3a2a; --warn:#e8c36a; --warn-soft:#3a3220; --alert:#f0a0a0; --alert-soft:#402426; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--body);padding-block:16px 60px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-family:var(--display);font-weight:600;font-size:22px}
+.tag{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--night);background:var(--night-soft);padding:4px 10px;border-radius:99px}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:32px}h2{font-size:24px}h3{font-size:18px;font-family:var(--body);font-weight:700}
+p{margin:0}.muted{color:var(--muted)}
+.note{font-size:14px;color:var(--muted);background:var(--accent-soft);border-radius:12px;padding:12px 14px}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:8px 0;scrollbar-width:none}
+.nav a{flex:none;font-size:14px;font-weight:700;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:6px 12px;display:flex;gap:6px;align-items:center}
+.nav a b{font-size:12px;background:var(--night-soft);color:var(--night);border-radius:99px;padding:1px 7px}
+section.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px;scroll-margin-top:60px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700}
+label.f.wide{grid-column:1/-1}
+input[type=text],input[type=number],input[type=date],select,textarea{font:inherit;font-weight:400;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--night)}
+:focus-visible{outline:3px solid var(--night);outline-offset:2px}
+.q{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.q .t{font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg.two{grid-template-columns:repeat(2,1fr);max-width:260px}
+.seg button{font:inherit;font-size:14px;line-height:1.25;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:8px 6px;cursor:pointer;min-height:48px}
+.seg button b{display:block;font-size:16px}
+.seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.ck{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px;cursor:pointer}
+.ck input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+.ck small{display:block;color:var(--muted);font-size:12px}
+.score{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
+.score .n{font-family:var(--display);font-size:30px;font-weight:600;line-height:1}
+.pill{font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--line);color:var(--ink)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.alert{background:var(--alert-soft);color:var(--alert)}
+.ranges{display:flex;gap:6px;list-style:none;padding:0;margin:0}
+.ranges li{flex:1;text-align:center;font-size:12px;line-height:1.3;padding:6px 4px;border-radius:8px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.ranges li b{display:block;font-size:13px;color:var(--ink)}
+.ranges li.on{background:var(--accent);border-color:var(--accent);color:var(--surface)}.ranges li.on b{color:var(--surface)}
+.calc{font-size:14px;background:var(--night-soft);color:var(--ink);border-radius:10px;padding:8px 12px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;background:var(--ink);color:var(--bg);border:0;border-radius:12px;padding:13px 16px;cursor:pointer;flex:1 1 180px;text-align:center}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.danger{background:transparent;color:var(--alert);border:2px solid var(--alert-soft)}
+#out{min-height:420px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.flags{display:flex;flex-direction:column;gap:8px}
+.flag{border-radius:10px;padding:10px 12px;font-size:15px}
+.flag.alert{background:var(--alert-soft)}.flag.warn{background:var(--warn-soft)}.flag.ok{background:var(--ok-soft)}
+.foot{font-size:13px;color:var(--muted);text-align:center}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+.say{font-size:15px;background:var(--night-soft);border-left:4px solid var(--night);border-radius:10px;padding:10px 12px}
+.say b{color:var(--night)}
+.tip{font-size:14px;color:var(--muted)}
+.min{font-size:12px;font-weight:700;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 9px;white-space:nowrap}
+.timer{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 12px;font-weight:700}
+.timer .clock{font-family:var(--display);font-size:24px;font-variant-numeric:tabular-nums}
+.timer button{font:inherit;font-size:14px;background:var(--bg);color:var(--ink);border:0;border-radius:99px;padding:6px 12px;cursor:pointer}
+.timer .phase{font-size:13px;opacity:.85;flex:1;text-align:center}
+.nav{top:52px}
+.rules{font-size:14px;margin:0;padding-left:18px;color:var(--muted)}
+.price{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.price div{background:var(--accent-soft);border-radius:12px;padding:10px 12px;font-size:14px}
+.price b{display:block;font-family:var(--display);font-size:22px}
+details{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+details summary{font-weight:700;cursor:pointer}
+details p{font-size:15px;margin-top:6px}
+.list{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.list button{font:inherit;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;color:var(--ink)}
+#estadoHoja{font-size:14px}
+@media (max-width:520px){.seg{grid-template-columns:repeat(2,1fr)}h1{font-size:28px}}
+@media print{.timer,.nav,.btns,.note{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span class="brand">Akunaté®</span><span class="tag">Entrevista</span></div>
+
+  <div class="timer" role="timer">
+    <span class="clock" id="clock">00:00</span>
+    <span class="phase" id="phase">Pulsa Iniciar cuando empiece la llamada</span>
+    <button type="button" id="tgo">Iniciar</button>
+  </div>
+
+  <div>
+    <h1>Entrevista de 30 minutos</h1>
+    <p class="muted" style="margin-top:6px">Guion prediseñado para la conversación 1 a 1 con un prospecto. Lee lo que está en morado, escucha y anota. Pulsa <b>Guardar</b> cuando quieras: se actualiza la misma fila de la hoja.</p>
+  </div>
+  <p class="note"><b>Privacidad:</b> el borrador se guarda en este navegador mientras trabajas y, al pulsar <b>Guardar en la hoja</b>, en tu hoja privada de Google. Esta página no guarda datos en ningún otro lugar.</p>
+
+  <nav class="nav" aria-label="Secciones">
+    <a href="#datos">Datos</a><a href="#conexion">1 Conexión</a><a href="#historia">2 Historia</a><a href="#estudio">3 Estudio</a><a href="#puente">4 Akunaté</a><a href="#oferta">5 Oferta</a><a href="#cierre">6 Cierre</a><a href="#guardar">Guardar</a>
+  </nav>
+
+  <section class="card" id="datos">
+    <div class="head"><div><p class="eyebrow">Antes de llamar</p><h2>Datos del prospecto</h2></div><span class="min">2 min antes</span></div>
+    <div class="fields">
+      <label class="f wide">Nombre completo<input type="text" data-k="nombre" autocomplete="off"></label>
+      <label class="f">Fecha<input type="date" data-k="fecha"></label>
+      <label class="f">Celular (WhatsApp)<input type="text" data-k="celular" inputmode="tel" autocomplete="off"></label>
+      <label class="f">Correo<input type="text" data-k="correo" inputmode="email" autocomplete="off"></label>
+      <label class="f">Ciudad / país<input type="text" data-k="ciudad" autocomplete="off"></label>
+      <label class="f">Ocupación<input type="text" data-k="ocupacion" autocomplete="off"></label>
+      <label class="f">Edad<input type="number" data-k="edad" min="0" max="120" inputmode="numeric"></label>
+      <label class="f">Medio<select data-k="medio"><option></option><option>Videollamada</option><option>Llamada telefónica</option><option>WhatsApp</option><option>Presencial</option></select></label>
+      <label class="f">¿Hizo el autotest?<select data-k="autotest"><option></option><option>Sí, antes de la llamada</option><option>Sí, juntas en la llamada</option><option>No</option></select></label>
+      <label class="f">Personaje del autotest<select data-k="personaje"><option></option><option>Suzzzita</option><option>Agripino</option><option>Almohadín</option><option>Dormilón</option><option>Conzzzilio</option><option>Capijama</option></select></label>
+      <label class="f">Señales del autotest (n.º)<input type="number" data-k="senales" min="0" max="10" inputmode="numeric"></label>
+    </div>
+    <label class="ck"><input type="checkbox" data-k="autoriza"><span>Autorizó el tratamiento de sus datos personales y de salud para esta conversación y su seguimiento (Ley 1581 de 2012).<small>Pregúntalo al inicio: "¿Me autorizas a tomar nota de lo que hablemos para poder acompañarte?"</small></span></label>
+  </section>
+
+  <section class="card" id="conexion">
+    <div class="head"><div><p class="eyebrow">1 · Conexión</p><h2>Romper el hielo y escuchar</h2></div><span class="min">0–3 min</span></div>
+    <p class="say"><b>Di:</b> "Gracias por sacar este espacio. Esta conversación es para conocerte y ver si Akunaté te puede ayudar. Si no es para ti, te lo digo con toda sinceridad."</p>
+    <div class="fields">
+      <label class="f">¿Quién te remitió / cómo llegaste?<input type="text" data-k="remite" autocomplete="off"></label>
+      <label class="f">Origen<select data-k="origen"><option></option><option>Remisión de profesional de salud</option><option>Referido de un miembro</option><option>Familiar o amigo</option><option>Autotest / portal</option><option>Redes sociales</option><option>Evento o charla</option><option>Otro</option></select></label>
+      <label class="f wide">¿Qué esperas de esta conversación?<textarea data-k="espera"></textarea></label>
+    </div>
+  </section>
+
+  <section class="card" id="historia">
+    <div class="head"><div><p class="eyebrow">2 · Historia</p><h2>Su cansancio, en sus palabras</h2></div><span class="min">3–12 min</span></div>
+    <p class="say"><b>Pregunta:</b> "Cuéntame, ¿cómo están tus días? De 0 a 10, ¿cuánta energía tienes al despertar?"</p>
+    <div class="q"><span class="t">Energía al despertar (0 = ninguna, 10 = plena)</span><div class="seg" data-seg="energia" style="grid-template-columns:repeat(11,1fr)"></div></div>
+    <div class="fields">
+      <label class="f">¿Desde cuándo se siente así?<input type="text" data-k="desde" autocomplete="off"></label>
+      <label class="f">Horario habitual (se acuesta / se levanta)<input type="text" data-k="horario" autocomplete="off"></label>
+      <label class="f wide">¿Cómo afecta su trabajo, su familia, su ánimo?<textarea data-k="impacto"></textarea></label>
+    </div>
+    <div class="q"><span class="t">Lo que nota (marca lo que mencione)</span>
+      <div class="checks" data-ck="sintomas"></div></div>
+    <p class="say"><b>Pregunta:</b> "¿Qué has intentado hasta ahora? ¿Algún médico te indicó un tratamiento?"</p>
+    <div class="q"><span class="t">Tratamiento médico indicado</span><div class="checks" data-ck="tratamiento"></div></div>
+    <div class="fields">
+      <label class="f">Médico tratante (nombre / especialidad)<input type="text" data-k="medico" autocomplete="off"></label>
+      <label class="f">¿Lo usa / lo sigue?<select data-k="adherencia"><option></option><option>Sí, todas las noches</option><option>A veces</option><option>Lo dejó</option><option>Aún no empieza</option><option>No aplica</option></select></label>
+      <label class="f wide">¿Qué ha intentado y qué le cuesta sostener?<textarea data-k="intentado"></textarea></label>
+      <label class="f wide">Si esto se resolviera, ¿qué cambiaría en tu vida? (su motivación)<textarea data-k="motivacion"></textarea></label>
+    </div>
+  </section>
+
+  <section class="card" id="estudio">
+    <div class="head"><div><p class="eyebrow">3 · Estudio de sueño</p><h2>Si trae polisomnografía o poligrafía</h2></div><span class="min">12–18 min</span></div>
+    <p class="tip">Akunaté no hace exámenes de sueño. Aquí solo anotas lo que dice su informe para identificar banderas que debe conversar con su médico.</p>
+    <div class="fields">
+      <label class="f">Tipo y fecha del estudio<input type="text" data-k="estTipo" autocomplete="off"></label>
+      <label class="f">IAH / IDR (eventos por hora)<input type="number" data-k="iah" step="0.1" inputmode="decimal"></label>
+      <label class="f">IAH en decúbito supino<input type="number" data-k="iahSup" step="0.1" inputmode="decimal"></label>
+      <label class="f">Saturación mínima (%)<input type="number" data-k="satMin" step="1" inputmode="decimal"></label>
+      <label class="f">Saturación media (%)<input type="number" data-k="satMed" step="1" inputmode="decimal"></label>
+      <label class="f">T90: tiempo con saturación &lt; 90 % (%)<input type="number" data-k="t90" step="0.1" inputmode="decimal"></label>
+      <label class="f">Índice de desaturación (ODI)<input type="number" data-k="odi" step="0.1" inputmode="decimal"></label>
+      <label class="f">Eficiencia del sueño (%)<input type="number" data-k="eficiencia" step="1" inputmode="decimal"></label>
+      <label class="f">Tiempo total de sueño (h)<input type="number" data-k="tts" step="0.1" inputmode="decimal"></label>
+      <label class="f wide">Otros hallazgos (ronquido, movimientos de piernas, arritmias, despertares…)<textarea data-k="otrosHallazgos"></textarea></label>
+    </div>
+    <div class="flags" id="flags"><p class="tip">Las banderas aparecen al anotar los valores.</p></div>
+  </section>
+
+  <section class="card" id="puente">
+    <div class="head"><div><p class="eyebrow">4 · Akunaté como complemento</p><h2>Cómo encaja Akunaté</h2></div><span class="min">18–22 min</span></div>
+    <p class="say"><b>Di:</b> "Lo que me cuentas tiene mucho sentido. Akunaté son 12 semanas, con resultados medibles a la semana 6, para que despiertes con energía y recuperes el control de tu día. Trabajamos tres cosas: higiene del sueño; ejercicios orofaciales y orofaríngeos; y hábitos de respiración, masticación, deglución, lavado nasal, hidratación y postura. Son pequeños hábitos diarios, con mi acompañamiento."</p>
+    <p class="say"><b>Si tiene diagnóstico médico:</b> "Akunaté no reemplaza tu tratamiento. Entra como complemento y con conocimiento de tu médico. Lo que él te indicó, lo sigues."</p>
+    <div class="fields">
+      <label class="f">¿Tiene diagnóstico médico de sueño?<select data-k="diagnostico"><option></option><option>No</option><option>AOS leve</option><option>AOS moderada</option><option>AOS severa</option><option>Ronquido primario</option><option>Insomnio</option><option>Otro</option></select></label>
+      <label class="f">¿De acuerdo con informar a su médico?<select data-k="informaMedico"><option></option><option>Sí</option><option>Lo consulta primero</option><option>No aplica</option></select></label>
+      <label class="f wide">Qué le resonó / preguntas que hizo<textarea data-k="resono"></textarea></label>
+    </div>
+  </section>
+
+  <section class="card" id="oferta">
+    <div class="head"><div><p class="eyebrow">5 · Oferta</p><h2>Invitación al programa</h2></div><span class="min">22–27 min</span></div>
+    <p class="say"><b>Pregunta primero:</b> "¿Te gustaría que te acompañe en estas 12 semanas?" <b>Si dice sí o quiere saber más:</b> "La inversión es de USD 497. Puedes pagar con tarjeta de crédito y diferirlo con tu banco hasta en 36 cuotas."</p>
+    <div class="price">
+      <div><b>USD 497</b>Programa individual, 12 semanas</div>
+      <div><b>≈ USD 5,9</b>por día (84 días)</div>
+      <div><b>≈ USD 13,8</b>al mes en 36 cuotas, antes de los intereses del banco</div>
+      <div><b>USD 894</b>Plan Pareja (2 personas)</div>
+    </div>
+    <div class="q"><span class="t">Objeciones que aparecieron</span><div class="checks" data-ck="objeciones"></div></div>
+    <details><summary>Cómo responder a "es caro"</summary><p>"Te entiendo. Son menos de 6 dólares al día, menos que un café con algo de comer, para recuperar tu energía. Y puedes diferirlo en tu tarjeta."</p></details>
+    <details><summary>Cómo responder a "no tengo tiempo"</summary><p>"Justamente por eso está diseñado en pequeños hábitos que caben en tu rutina, no en horas extra."</p></details>
+    <details><summary>Cómo responder a "ya lo intenté todo"</summary><p>"Por eso existe Akunaté: para personas que ya lo intentaron. Trabajamos algo que casi nadie trabaja: tu vía aérea y tus músculos orofaciales."</p></details>
+    <details><summary>Cómo responder a "tengo que consultarlo"</summary><p>"Claro. ¿Con quién lo vas a consultar? ¿Qué necesitarías saber para decidir? Agendemos de una vez cuándo hablamos."</p></details>
+    <div class="fields">
+      <label class="f">Plan conversado<select data-k="plan"><option></option><option>Individual USD 497</option><option>Plan Pareja USD 894</option><option>Sin costo (acuerdo especial)</option><option>No se presentó oferta</option></select></label>
+      <label class="f">Forma de pago<select data-k="pago"><option></option><option>Tarjeta de crédito (link de pago)</option><option>Transferencia</option><option>Abono + saldo</option><option>Por definir</option></select></label>
+      <label class="f wide">Notas de la oferta<textarea data-k="notasOferta"></textarea></label>
+    </div>
+  </section>
+
+  <section class="card" id="cierre">
+    <div class="head"><div><p class="eyebrow">6 · Cierre</p><h2>Siguiente paso concreto</h2></div><span class="min">27–30 min</span></div>
+    <p class="say"><b>Di:</b> "Para empezar, el siguiente paso es tu evaluación de línea base. ¿Qué día te queda bien?" <b>Si lo piensa:</b> "Perfecto. ¿Te escribo el [día] para resolver dudas?"</p>
+    <div class="q"><span class="t">Resultado de la llamada</span><div class="seg" data-seg="resultado" style="grid-template-columns:repeat(4,1fr)"></div></div>
+    <div class="fields">
+      <label class="f">Etapa en Notion<select data-k="etapa"><option></option><option>Por contactar</option><option>Conexión</option><option>Llamada agendada</option><option>Oferta hecha</option><option>Ganado</option><option>Perdido</option><option>En pausa</option></select></label>
+      <label class="f">Fecha del siguiente contacto<input type="date" data-k="fechaSig"></label>
+      <label class="f wide">Siguiente paso acordado<input type="text" data-k="siguiente" autocomplete="off"></label>
+      <label class="f wide">Notas finales / impresión de la llamada<textarea data-k="notas"></textarea></label>
+    </div>
+  </section>
+
+  <section class="card" id="guardar">
+    <div><p class="eyebrow">Guardar</p><h2>Que no se pierda</h2></div>
+    <p id="estadoHoja" class="tip"></p>
+    <div class="btns">
+      <button class="btn" type="button" id="save">Guardar en la hoja</button>
+      <button class="btn alt" type="button" id="copy">Copiar resumen para Notion</button>
+      <button class="btn alt" type="button" id="dl">Descargar resumen</button>
+    </div>
+    <textarea id="out" readonly aria-label="Resumen" style="min-height:260px;font:14px/1.5 ui-monospace,Menlo,monospace"></textarea>
+    <h3>Entrevistas en este dispositivo</h3>
+    <div class="list" id="hist"><p class="tip">Aún no hay entrevistas guardadas aquí.</p></div>
+    <div class="btns"><button class="btn danger" type="button" id="nueva">Nueva entrevista</button></div>
+    <ul class="rules">
+      <li>Personas = miembros, no pacientes.</li>
+      <li>Akunaté no usa IA, no hace exámenes de sueño y no promete nutrición ni psicología.</li>
+      <li>Con diagnóstico médico: solo complemento, con conocimiento de su médico.</li>
+    </ul>
+  </section>
+  <p class="foot">Akunaté® · Herramienta interna de la Dra. Eliana Rivera</p>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+// Pegar aquí la URL de la aplicación web de Apps Script (termina en /exec). Ver guía en la carpeta del proyecto.
+const URL_HOJA = "";
+const KEY = "aku-entrevista-actual", HIST = "aku-entrevistas";
+const $ = id => document.getElementById(id);
+const OPC = {
+  sintomas: ["Cansancio al despertar","Somnolencia de día","Ronquido","Pausas al respirar (alguien lo ha visto)","Se despierta varias veces","Le cuesta dormirse","Boca seca o respira por la boca","Dolor de cabeza en la mañana","Bruxismo / aprieta los dientes","Niebla mental / olvidos","Irritabilidad o ánimo bajo","Se duerme manejando o en reuniones"],
+  tratamiento: ["Ninguno","CPAP / APAP","Dispositivo de avance mandibular","Cirugía (nariz, amígdalas, paladar)","Medicamento para dormir","Control de peso","Terapia posicional","Otro"],
+  objeciones: ["Precio","Tiempo","Ya lo intentó todo","Consultar con pareja / familia","Consultar con su médico","Desconfianza / no lo cree posible","Ninguna"]
+};
+const SEG = { energia: Array.from({length:11},(_,i)=>String(i)), resultado: ["Sí, empieza","Lo piensa","No por ahora","No califica"] };
+
+let S = {};
+try { S = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { S = {}; }
+if (!S.id) S.id = "E-" + Date.now().toString(36).toUpperCase();
+if (!S.fecha) S.fecha = new Date().toLocaleDateString("en-CA");
+function save() { S.actualizado = new Date().toISOString(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+// Campos simples
+document.querySelectorAll("[data-k]").forEach(el => {
+  const k = el.dataset.k;
+  if (el.type === "checkbox") el.checked = !!S[k]; else if (S[k] != null) el.value = S[k];
+  el.addEventListener(el.type === "checkbox" || el.tagName === "SELECT" ? "change" : "input", () => {
+    S[k] = el.type === "checkbox" ? el.checked : el.value; save(); flags();
+  });
+});
+// Casillas múltiples
+document.querySelectorAll("[data-ck]").forEach(box => {
+  const k = box.dataset.ck; S[k] = S[k] || [];
+  OPC[k].forEach(o => {
+    const l = document.createElement("label"); l.className = "ck";
+    const i = document.createElement("input"); i.type = "checkbox"; i.checked = S[k].includes(o);
+    i.onchange = () => { S[k] = i.checked ? [...S[k], o] : S[k].filter(x => x !== o); save(); };
+    const s = document.createElement("span"); s.textContent = o; l.append(i, s); box.appendChild(l);
+  });
+});
+// Botones de una opción
+document.querySelectorAll("[data-seg]").forEach(box => {
+  const k = box.dataset.seg;
+  SEG[k].forEach(o => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = o;
+    b.setAttribute("aria-pressed", S[k] === o);
+    b.onclick = () => { S[k] = S[k] === o ? "" : o; save();
+      box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", S[k] === x.textContent)); };
+    box.appendChild(b);
+  });
+});
+
+// Banderas del estudio de sueño (referencias AASM; orientativas, para conversar con su médico)
+const n = v => { const x = parseFloat(String(v ?? "").replace(",", ".")); return isNaN(x) ? null : x; };
+function flagList() {
+  const F = [], iah = n(S.iah), smin = n(S.satMin), t90 = n(S.t90), ef = n(S.eficiencia), sup = n(S.iahSup);
+  if (iah != null) {
+    if (iah >= 30) F.push(["alert", "IAH " + iah + ": rango severo. Akunaté solo como complemento, con conocimiento de su médico; confirmar que siga su tratamiento."]);
+    else if (iah >= 15) F.push(["warn", "IAH " + iah + ": rango moderado. Complemento con conocimiento de su médico."]);
+    else if (iah >= 5) F.push(["warn", "IAH " + iah + ": rango leve. Conversar el plan con su médico."]);
+    else F.push(["ok", "IAH " + iah + ": por debajo de 5."]);
+  }
+  if (smin != null && smin < 80) F.push(["alert", "Saturación mínima " + smin + " %: desaturación importante. Bandera para su médico."]);
+  else if (smin != null && smin < 90) F.push(["warn", "Saturación mínima " + smin + " %: desaturación. Mencionarla a su médico."]);
+  if (t90 != null && t90 >= 10) F.push(["alert", "T90 " + t90 + " %: tiempo prolongado con oxígeno bajo. Bandera para su médico."]);
+  if (ef != null && ef < 85) F.push(["warn", "Eficiencia " + ef + " %: menor a 85 %. Higiene del sueño es prioridad."]);
+  if (iah != null && sup != null && iah > 0 && sup >= 2 * iah) F.push(["warn", "IAH en supino el doble o más del total: componente posicional. Comentarlo con su médico."]);
+  if ((S.sintomas || []).includes("Se duerme manejando o en reuniones")) F.push(["alert", "Se duerme manejando: riesgo de accidente. Recomendar valoración médica pronto y no manejar con somnolencia."]);
+  return F;
+}
+function flags() {
+  const F = flagList(), box = $("flags"); box.innerHTML = "";
+  if (!F.length) { box.innerHTML = '<p class="tip">Las banderas aparecen al anotar los valores.</p>'; return; }
+  F.forEach(([c, t]) => { const d = document.createElement("div"); d.className = "flag " + c; d.textContent = t; box.appendChild(d); });
+}
+flags();
+
+// Cronómetro con las fases del guion
+const FASES = [[3,"1 · Conexión"],[12,"2 · Historia"],[18,"3 · Estudio de sueño"],[22,"4 · Akunaté como complemento"],[27,"5 · Oferta"],[30,"6 · Cierre"],[999,"Tiempo cumplido: cierra con el siguiente paso"]];
+let t0 = null, tick = null;
+$("tgo").onclick = () => {
+  if (tick) { clearInterval(tick); tick = null; $("tgo").textContent = "Iniciar"; return; }
+  t0 = Date.now() - (S.seg || 0) * 1000; $("tgo").textContent = "Pausar";
+  tick = setInterval(() => { S.seg = Math.floor((Date.now() - t0) / 1000); const m = S.seg / 60;
+    $("clock").textContent = String(Math.floor(m)).padStart(2, "0") + ":" + String(S.seg % 60).padStart(2, "0");
+    $("phase").textContent = FASES.find(f => m < f[0])[1]; }, 500);
+};
+if (S.seg) $("clock").textContent = String(Math.floor(S.seg / 60)).padStart(2, "0") + ":" + String(S.seg % 60).padStart(2, "0");
+
+// Resumen para Notion
+const v = x => (x == null || x === "" || (Array.isArray(x) && !x.length)) ? "—" : Array.isArray(x) ? x.join(", ") : String(x).trim();
+function build() {
+  const L = [];
+  L.push("# Entrevista Akunaté · " + v(S.nombre) + " · " + v(S.fecha), "");
+  L.push("## Datos", "- Celular: " + v(S.celular), "- Correo: " + v(S.correo), "- Ciudad: " + v(S.ciudad), "- Ocupación: " + v(S.ocupacion) + " · Edad: " + v(S.edad), "- Medio: " + v(S.medio), "- Autotest: " + v(S.autotest) + " · Personaje: " + v(S.personaje) + " · Señales: " + v(S.senales), "- Autorizó tratamiento de datos: " + (S.autoriza ? "Sí" : "No registrado"), "");
+  L.push("## Conexión", "- Remite: " + v(S.remite) + " (" + v(S.origen) + ")", "- Qué espera: " + v(S.espera), "");
+  L.push("## Historia", "- Energía al despertar: " + v(S.energia) + "/10", "- Desde cuándo: " + v(S.desde), "- Horario: " + v(S.horario), "- Impacto: " + v(S.impacto), "- Lo que nota: " + v(S.sintomas), "- Tratamiento indicado: " + v(S.tratamiento) + " · Médico: " + v(S.medico) + " · Adherencia: " + v(S.adherencia), "- Lo que ha intentado / le cuesta sostener: " + v(S.intentado), "- Motivación: " + v(S.motivacion), "");
+  L.push("## Estudio de sueño", "- " + v(S.estTipo), "- IAH: " + v(S.iah) + " · IAH supino: " + v(S.iahSup) + " · ODI: " + v(S.odi), "- Saturación mínima: " + v(S.satMin) + " % · media: " + v(S.satMed) + " % · T90: " + v(S.t90) + " %", "- Eficiencia: " + v(S.eficiencia) + " % · Tiempo total: " + v(S.tts) + " h", "- Otros hallazgos: " + v(S.otrosHallazgos));
+  flagList().forEach(([, t]) => L.push("- Bandera: " + t)); L.push("");
+  L.push("## Akunaté como complemento", "- Diagnóstico: " + v(S.diagnostico) + " · Informa a su médico: " + v(S.informaMedico), "- Le resonó / preguntas: " + v(S.resono), "");
+  L.push("## Oferta", "- Plan: " + v(S.plan) + " · Pago: " + v(S.pago), "- Objeciones: " + v(S.objeciones), "- Notas: " + v(S.notasOferta), "");
+  L.push("## Cierre", "- Resultado: " + v(S.resultado), "- Etapa en Notion: " + v(S.etapa), "- Siguiente paso: " + v(S.siguiente) + " · Fecha: " + v(S.fechaSig), "- Notas: " + v(S.notas));
+  return L.join("\n");
+}
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); setTimeout(() => e.classList.remove("on"), 2200); }
+
+// Historial local (copia de respaldo en este dispositivo)
+function histGet() { try { return JSON.parse(localStorage.getItem(HIST) || "[]"); } catch (e) { return []; } }
+function histPut() {
+  const h = histGet().filter(x => x.id !== S.id); h.unshift(JSON.parse(JSON.stringify(S)));
+  try { localStorage.setItem(HIST, JSON.stringify(h.slice(0, 60))); } catch (e) {} histShow();
+}
+function histShow() {
+  const h = histGet(), box = $("hist"); if (!h.length) return; box.innerHTML = "";
+  h.forEach(x => { const b = document.createElement("button"); b.type = "button";
+    b.textContent = (x.fecha || "") + " · " + (x.nombre || "Sin nombre") + (x.etapa ? " · " + x.etapa : "") + (x.id === S.id ? " (abierta)" : "");
+    b.onclick = () => { if (x.id === S.id) return; if (!confirm("¿Abrir esta entrevista? La actual ya quedó guardada en este dispositivo.")) return;
+      histPut(); localStorage.setItem(KEY, JSON.stringify(x)); location.reload(); };
+    box.appendChild(b); });
+}
+histShow();
+
+// Guardar en la hoja de Google (actualiza la misma fila si se guarda varias veces)
+$("estadoHoja").textContent = URL_HOJA ? "Conectada a tu hoja privada de Google. Puedes guardar varias veces: se actualiza la misma fila." : "La hoja de Google aún no está conectada. Mientras tanto, Guardar deja una copia en este dispositivo; descarga o copia el resumen a Notion.";
+$("save").onclick = async () => {
+  $("out").value = build(); save(); histPut();
+  if (!URL_HOJA) { toast("Guardada en este dispositivo"); return; }
+  const fila = Object.assign({}, S, { resumen: $("out").value, banderas: flagList().map(f => f[1]).join(" | ") });
+  const body = JSON.stringify(fila), opts = { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body };
+  try { const r = await fetch(URL_HOJA, opts); const t = await r.text(); toast(t.trim() === "ok" ? "Guardada en la hoja ✓" : "La hoja respondió: " + t.slice(0, 60)); }
+  catch (e) { try { await fetch(URL_HOJA, Object.assign({ mode: "no-cors" }, opts)); toast("Enviada a la hoja"); } catch (_) { toast("Sin conexión: quedó guardada en este dispositivo"); } }
+};
+$("copy").onclick = async () => { $("out").value = build(); try { await navigator.clipboard.writeText($("out").value); toast("Copiado. Pégalo en Notion"); } catch (e) { $("out").select(); document.execCommand("copy"); toast("Copiado"); } };
+$("dl").onclick = () => { $("out").value = build(); const b = new Blob([$("out").value], { type: "text/markdown;charset=utf-8" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "Akunate-entrevista-" + (S.nombre || "prospecto").trim().replace(/\s+/g, "-") + "-" + (S.fecha || "") + ".md"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+$("nueva").onclick = () => { if (!confirm("¿Empezar una entrevista nueva? La actual queda guardada en este dispositivo.")) return; histPut(); localStorage.removeItem(KEY); location.reload(); };
+window.addEventListener("beforeunload", save);
+</script>
+</body>
+</html>
