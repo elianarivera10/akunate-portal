@@ -21,6 +21,11 @@ textarea{min-height:56px}.q{display:grid;grid-template-columns:1fr auto;gap:8px;
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--s);border-top:1px solid var(--line);padding:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 button{font:inherit;font-weight:bold;border:0;border-radius:99px;padding:9px 16px;background:var(--n);color:#fff;cursor:pointer}button.sec{background:var(--ns);color:var(--n)}
 #toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;display:none}
+#print{display:none}
+@media print{@page{size:letter;margin:14mm}body{background:#fff;padding:0;font-size:11pt}.wrap,.bar,#toast{display:none!important}#print{display:block}
+#print h1{font-size:18pt;margin:2mm 0;color:#3d2a6e}#print h2{font-size:12pt;color:#5b3fa0;border-bottom:2px solid #f4c430;margin:5mm 0 2mm;padding-bottom:1mm;break-after:avoid}
+#print table{width:100%;border-collapse:collapse;font-size:9.5pt}#print td{border-bottom:1px solid #e3def0;padding:1.2mm;vertical-align:top}#print td:first-child{width:45%;color:#56606f}
+#print .sc{background:#efe9fa;color:#3d2a6e;font-weight:bold;padding:1.5mm 2mm;border-radius:2mm;margin-top:1.5mm;font-size:9.5pt}#print .ft{margin-top:8mm;font-size:8.5pt;color:#56606f;border-top:1px solid #ddd;padding-top:2mm}#print tr{break-inside:avoid}}
 #out{width:100%;min-height:200px;font-family:monospace;font-size:13px}
 </style>
 </head>
@@ -31,8 +36,9 @@ button{font:inherit;font-weight:bold;border:0;border-radius:99px;padding:9px 16p
 <div id="app"></div>
 <div class="card"><h2>Resumen</h2><textarea id="out" readonly></textarea></div>
 </div>
-<div class="bar"><button id="ver" class="sec">Ver resumen</button><button id="copy">Copiar resumen</button><button id="nueva" class="sec">Nueva valoración</button></div>
+<div class="bar"><button id="ver" class="sec">Ver resumen</button><button id="copy">Copiar resumen</button><button id="imp">Imprimir / Guardar PDF</button><button id="nueva" class="sec">Nueva valoración</button></div>
 <div id="toast"></div>
+<div id="print"></div>
 <script>
 "use strict";
 const KEY="aku-valoracion-actual";
@@ -62,6 +68,9 @@ const SEC=[
 ];
 let S={};try{S=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){S={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// Precarga desde el enlace (#d=...): los datos viajan solo en el enlace, nunca al servidor ni al repositorio.
+(function(){const m=location.hash.match(/^#d=(.+)$/);if(!m)return;try{const b=atob(m[1].replace(/-/g,"+").replace(/_/g,"/"));const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));
+ for(const k in j)if(S[k]==null||S[k]==="")S[k]=j[k];save()}catch(e){}history.replaceState(null,"",location.pathname+location.search)})();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function field([k,l,t]){if(Array.isArray(t))return `<div><label for="${k}">${l}</label><select id="${k}" data-k="${k}">${t.map(o=>`<option>${esc(o)}</option>`).join("")}</select></div>`;
  return `<div><label for="${k}">${l}</label><input id="${k}" data-k="${k}" type="${t||"text"}"></div>`}
@@ -122,6 +131,24 @@ function toast(t){const el=$("toast");el.textContent=t;el.style.display="block";
 $("ver").onclick=()=>{$("out").value=build();$("out").scrollIntoView({behavior:"smooth"})};
 $("copy").onclick=async()=>{$("out").value=build();try{await navigator.clipboard.writeText($("out").value);toast("Resumen copiado")}catch(e){$("out").select();document.execCommand("copy");toast("Copiado")}};
 $("nueva").onclick=()=>{if(!confirm("¿Empezar una valoración nueva? Se borra la actual de este navegador."))return;localStorage.removeItem(KEY);S={};render();$("out").value=""};
+
+function buildPrint(){const R=calc();const v=k=>S[k]&&String(S[k]).trim();
+ const row=(l,x)=>`<tr><td>${esc(l)}</td><td>${esc(x).replace(/\n/g,"<br>")}</td></tr>`;
+ let h=`<div style="display:flex;justify-content:space-between;align-items:center"><img src="/assets/logo.png" alt="Akunaté" style="height:14mm"><b style="color:#5b3fa0">OrofacialMetrics® 2.0 · Valoración de línea base</b></div>`;
+ h+=`<h1>${esc(S.nombre||"Miembro Akunaté®")}</h1><div>Fecha: ${esc(S.fecha||"")} · Evaluadora: Eliana Rivera</div>`;
+ for(const s of SEC){let r="";
+  const all=[...(s.f||[]),...(s.sub?s.sub.flatMap(x=>x[1]):[]),...(s.berlin?BER:[]),...(s.ta||[])];
+  for(const [k,l] of all)if(v(k)&&!(k==="nombre"||k==="fecha"))r+=row(l,S[k]);
+  if(s.chips){const m=s.chips.filter((c,i)=>S["hab"+i]);r+=row("Hábitos marcados",m.join("; ")||"Ninguno")}
+  if(s.quiz)s.items.forEach((it,i)=>{if(v(s.quiz+i))r+=row(`${i+1}. ${it}`,S[s.quiz+i])});
+  if(s.link&&v("codigo"))r+=row("Enlace del portal","https://portal.akunate.com/s1/?m="+encodeURIComponent(S.codigo.trim()));
+  let sc="";if(s.quiz&&r)sc=R[s.quiz];if(s.berlin&&r)sc=R.ber;if(s.calc&&(v("dima")||v("tm")||v("ccd")||v("ancho")))sc=R.bio;
+  if(!r&&!sc)continue;
+  h+=`<h2>${esc(s.t)}</h2>`+(r?`<table>${r}</table>`:"")+(sc?`<div class="sc">${esc(sc)}</div>`:"")}
+ h+=`<div class="ft"><b>Evaluadora: Eliana Rivera</b> · Akunaté® · Documento confidencial, tratamiento de datos conforme a la Ley 1581 de 2012. Akunaté® es un programa no clínico: no hace diagnósticos ni reemplaza la atención médica.</div>`;
+ $("print").innerHTML=h}
+$("imp").onclick=()=>{buildPrint();const t=document.title;document.title="Valoracion-"+(S.nombre||"miembro").trim().replace(/\s+/g,"-")+"-"+(S.fecha||"");window.print();setTimeout(()=>document.title=t,1000)};
+window.addEventListener("beforeprint",buildPrint);
 render();
 </script>
 </body></html>
