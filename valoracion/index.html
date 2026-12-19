@@ -32,7 +32,7 @@ button{font:inherit;font-weight:bold;border:0;border-radius:99px;padding:9px 16p
 <body><div class="wrap">
 <div style="display:flex;justify-content:space-between;align-items:center"><img src="/assets/logo.png" alt="Akunaté" style="height:38px"><span class="hint">Valoración teleasistida · OrofacialMetrics® 2.0 · MBGR</span></div>
 <h1>Valoración de línea base</h1>
-<p class="hint">Se guarda sola en este navegador mientras escribes. Al final, pulsa <b>Copiar resumen</b> para pegarlo en Notion o pasarlo para el informe.</p>
+<p class="hint">Se guarda sola en este navegador mientras escribes. Al final, pulsa <b>Copiar resumen</b> para pegarlo en Notion, o abre el <a href="/informe/">generador de informes</a> en este mismo navegador.</p>
 <div id="app"></div>
 <div class="card"><h2>Resumen</h2><textarea id="out" readonly></textarea></div>
 </div>
@@ -47,6 +47,7 @@ const E3=["0 · Nunca","1 · Poca","2 · Moderada","3 · Alta"];
 const SN=["","Sí","No"];
 const SEC=[
  {t:"1 · Datos del miembro",f:[["nombre","Nombre completo"],["fecha","Fecha","date"],["nacimiento","Fecha y lugar de nacimiento"],["edad","Edad","number"],["ocupacion","Ocupación"],["ciudad","Ciudad"],["pa","Presión arterial (mmHg)"],["sat","Saturación de O₂ (%)"],["peso","Peso (kg)"],["talla","Talla (cm)"],["cuello","Perímetro de cuello (cm)"],["modalidad","Modalidad",["Teleasistida","Presencial","En casa"]]],ta:[["motivo","Motivo de consulta (en sus palabras)"]]},
+ {t:"1b · Lo que más le importa (preguntas de la entrevista)",ta:[["q_cambio","Si esto se resolviera, ¿qué cambiaría en tu vida?"],["q_intento","¿Qué has intentado y qué te cuesta sostener?"]]},
  {t:"2 · Vínculo al programa",f:[["codigo","Código del miembro para el portal (?m=)"],["personaje","Personaje del autotest",["","Agripino","Almohadín","Dormilón","Conzzzilio","Suzzzita"]],["senales","Señales del autotest","number"],["inicio","Fecha de inicio de S1","date"],["nivel","Nivel",["","1 · Algunos inconvenientes (1–3)","2 · Un problema de sueño (4–7)","3 · Posible trastorno (8 o más)"]]],link:1},
  {t:"3 · Anamnesis (historia)",ta:[["cirugias","Cirugías (amígdalas, adenoides, nariz, otras)"],["respiratorio","Rinitis, alergias, sinusitis, nariz tapada, cornetes"],["dental","Dentición, prótesis/implantes, ortodoncia, ATM (dolor, ruidos)"],["medicos","Diagnósticos médicos (HTA, diabetes, tiroides, reflujo, ánimo…)"],["medicamentos","Medicamentos actuales"],["sueno","Horario de sueño: se acuesta, se duerme en, despertares, se levanta, horas totales"],["ronquido","Ronquido, pausas o ahogos observados, boca seca al despertar, nicturia"],["examenes","Exámenes de sueño previos (polisomnografía, poligrafía: IAH, saturación mínima)"],["tratamientos","Tratamientos previos (CPAP, dispositivo, otros) y médico tratante"]]},
  {t:"4 · Hábitos deletéreos",chips:["Respiración por la boca","Apretar los dientes de día","Rechinar de noche (bruxismo)","Morderse uñas","Morder labios / mejillas","Morder objetos (lápiz, gafas)","Masticar chicle a diario","Chupo / succión digital en la infancia","Dormir boca arriba","Pantallas antes de dormir","Cafeína después de las 2 p. m.","Alcohol en la noche","Cigarrillo / vapeo","Comer tarde (menos de 2 h antes de dormir)","Siestas largas","Postura de cabeza adelantada"],ta:[["habitos_obs","Observaciones de hábitos"]]},
