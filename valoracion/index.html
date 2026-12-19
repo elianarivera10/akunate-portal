@@ -68,6 +68,9 @@ const SEC=[
 ];
 let S={};try{S=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){S={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// Precarga desde el enlace (#d=...): los datos viajan solo en el enlace, nunca al servidor ni al repositorio.
+(function(){const m=location.hash.match(/^#d=(.+)$/);if(!m)return;try{const b=atob(m[1].replace(/-/g,"+").replace(/_/g,"/"));const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));
+ for(const k in j)if(S[k]==null||S[k]==="")S[k]=j[k];save()}catch(e){}history.replaceState(null,"",location.pathname+location.search)})();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function field([k,l,t]){if(Array.isArray(t))return `<div><label for="${k}">${l}</label><select id="${k}" data-k="${k}">${t.map(o=>`<option>${esc(o)}</option>`).join("")}</select></div>`;
  return `<div><label for="${k}">${l}</label><input id="${k}" data-k="${k}" type="${t||"text"}"></div>`}
