@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/assets/icon.png">
+<title>Akunaté® · Valoración teleasistida</title>
+<style>
+/* Valoración teleasistida de línea base (anamnesis, hábitos, MBGR teleasistible y cuestionarios). Los datos se guardan solo en este navegador; el repositorio no contiene datos de ninguna persona. */
+:root{--bg:#f6f3ee;--s:#fff;--ink:#16263f;--mut:#56606f;--line:#e6dfd4;--n:#5b45a0;--ns:#efe9fa;--y:#f4c430;--ok:#2f7d4f;--warn:#9a6a00;--al:#a33a3a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Arial,sans-serif;padding:14px 14px 80px}
+.wrap{max-width:820px;margin:0 auto}h1{font-size:22px;margin:4px 0}h2{font-size:17px;color:var(--n);margin:0 0 8px;border-bottom:2px solid var(--y);padding-bottom:4px}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px 12px}label{font-size:13px;color:var(--mut);display:block}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;font:inherit;padding:7px 8px;border:1px solid #cfc7ba;border-radius:8px;background:#fff;color:var(--ink)}
+textarea{min-height:56px}.q{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.q select{width:auto;min-width:150px}.score{font-weight:bold;background:var(--ns);color:var(--n);padding:8px 10px;border-radius:8px;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips label{color:var(--ink);font-size:14px;border:1px solid var(--line);border-radius:99px;padding:4px 10px;background:#faf8f4;cursor:pointer}
+.chips input{margin-right:4px}.hint{font-size:13px;color:var(--mut)}details summary{cursor:pointer;font-weight:bold;color:var(--n)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--s);border-top:1px solid var(--line);padding:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+button{font:inherit;font-weight:bold;border:0;border-radius:99px;padding:9px 16px;background:var(--n);color:#fff;cursor:pointer}button.sec{background:var(--ns);color:var(--n)}
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;display:none}
+#out{width:100%;min-height:200px;font-family:monospace;font-size:13px}
+</style>
+</head>
+<body><div class="wrap">
+<div style="display:flex;justify-content:space-between;align-items:center"><img src="/assets/logo.png" alt="Akunaté" style="height:38px"><span class="hint">Valoración teleasistida · OrofacialMetrics® 2.0 · MBGR</span></div>
+<h1>Valoración de línea base</h1>
+<p class="hint">Se guarda sola en este navegador mientras escribes. Al final, pulsa <b>Copiar resumen</b> para pegarlo en Notion o pasarlo para el informe.</p>
+<div id="app"></div>
+<div class="card"><h2>Resumen</h2><textarea id="out" readonly></textarea></div>
+</div>
+<div class="bar"><button id="ver" class="sec">Ver resumen</button><button id="copy">Copiar resumen</button><button id="nueva" class="sec">Nueva valoración</button></div>
+<div id="toast"></div>
+<script>
+"use strict";
+const KEY="aku-valoracion-actual";
+const $=id=>document.getElementById(id);
+const E3=["0 · Nunca","1 · Poca","2 · Moderada","3 · Alta"];
+const SN=["","Sí","No"];
+const SEC=[
+ {t:"1 · Datos del miembro",f:[["nombre","Nombre completo"],["fecha","Fecha","date"],["nacimiento","Fecha y lugar de nacimiento"],["edad","Edad","number"],["ocupacion","Ocupación"],["ciudad","Ciudad"],["pa","Presión arterial (mmHg)"],["sat","Saturación de O₂ (%)"],["peso","Peso (kg)"],["talla","Talla (cm)"],["cuello","Perímetro de cuello (cm)"],["modalidad","Modalidad",["Teleasistida","Presencial","En casa"]]],ta:[["motivo","Motivo de consulta (en sus palabras)"]]},
+ {t:"2 · Vínculo al programa",f:[["codigo","Código del miembro para el portal (?m=)"],["personaje","Personaje del autotest",["","Agripino","Almohadín","Dormilón","Conzzzilio","Suzzzita"]],["senales","Señales del autotest","number"],["inicio","Fecha de inicio de S1","date"],["nivel","Nivel",["","1 · Algunos inconvenientes (1–3)","2 · Un problema de sueño (4–7)","3 · Posible trastorno (8 o más)"]]],link:1},
+ {t:"3 · Anamnesis (historia)",ta:[["cirugias","Cirugías (amígdalas, adenoides, nariz, otras)"],["respiratorio","Rinitis, alergias, sinusitis, nariz tapada, cornetes"],["dental","Dentición, prótesis/implantes, ortodoncia, ATM (dolor, ruidos)"],["medicos","Diagnósticos médicos (HTA, diabetes, tiroides, reflujo, ánimo…)"],["medicamentos","Medicamentos actuales"],["sueno","Horario de sueño: se acuesta, se duerme en, despertares, se levanta, horas totales"],["ronquido","Ronquido, pausas o ahogos observados, boca seca al despertar, nicturia"],["examenes","Exámenes de sueño previos (polisomnografía, poligrafía: IAH, saturación mínima)"],["tratamientos","Tratamientos previos (CPAP, dispositivo, otros) y médico tratante"]]},
+ {t:"4 · Hábitos deletéreos",chips:["Respiración por la boca","Apretar los dientes de día","Rechinar de noche (bruxismo)","Morderse uñas","Morder labios / mejillas","Morder objetos (lápiz, gafas)","Masticar chicle a diario","Chupo / succión digital en la infancia","Dormir boca arriba","Pantallas antes de dormir","Cafeína después de las 2 p. m.","Alcohol en la noche","Cigarrillo / vapeo","Comer tarde (menos de 2 h antes de dormir)","Siestas largas","Postura de cabeza adelantada"],ta:[["habitos_obs","Observaciones de hábitos"]]},
+ {t:"5 · Biometría orofacial (MBGR · medidas con calibrador)",f:[["tm","Tercio medio (mm)","number"],["ti","Tercio inferior (mm)","number"],["ancho","Ancho facial bicigomático (mm)","number"],["altura","Altura facial (mm)","number"],["ccd","Comisura-canto derecho (mm)","number"],["cci","Comisura-canto izquierdo (mm)","number"],["dima","DIMA · apertura máxima (mm)","number"],["dimala","DIMALA · ápice en papila (mm)","number"]],calc:"bio",ta:[["bio_obs","Observaciones (si mide con prótesis puesta, anotarlo)"]]},
+ {t:"6 · Registro intraoral",f:[["ftp","Friedman (FTP)",["","I","II","III","IV"]],["lengua","Lengua: aspecto",["","Normal","Fisurada","Saburral","Festoneada (marcas de dientes)","Aumentada de volumen"]],["paladar","Paladar",["","Normal","Ojival / estrecho","Torus palatino","Otro"]],["amigdalas","Amígdalas",["","Ausentes","Grado 1","Grado 2","Grado 3","Grado 4"]],["frenillo","Frenillo lingual (visual)",["","Adecuado","Corto / anteriorizado","Por definir"]],["oclusion","Oclusión / dentición",["","Completa","Parcial","Prótesis removible","Prótesis total","Implantes"]]],ta:[["intra_obs","Observaciones intraorales"]]},
+ {t:"7 · Funciones (lo que se puede ver por video)",sub:[
+   ["Respiración",[["resp_modo","Modo",["","Nasal","Oral","Mixta"]],["sellado","Sellado labial en reposo",["","Presente","Ausente","Con esfuerzo (mentón tenso)"]],["lengua_reposo","Lengua en reposo",["","En papila","En piso de boca","Interdental"]],["narinas","Prueba de narinas / espejo",["","Simétrica","Menor flujo derecho","Menor flujo izquierdo"]]]],
+   ["Masticación (pan o galleta)",[["mast_corte","Corte",["","Incisivos","Caninos/laterales","Con las manos"]],["mast_tipo","Tipo",["","Bilateral alternada","Bilateral simultánea","Unilateral derecha","Unilateral izquierda"]],["mast_labios","Labios",["","Cerrados","Abiertos"]],["mast_ritmo","Ritmo / ruido",["","Adecuado","Rápido","Lento","Con ruido"]],["mast_tiempo","Tiempo del bolo (s)","number"]]],
+   ["Deglución (saliva y sólido; sin vaso de agua)",[["deg_lengua","Lengua",["","Contenida","Interposición anterior","Interposición lateral"]],["deg_perioral","Contracción perioral",["","Ausente","Leve","Marcada"]],["deg_cabeza","Movimiento de cabeza",["","Ausente","Presente"]],["deg_residuo","Residuos después de tragar",["","No","Sí"]],["deg_tos","Tos o carraspeo",["","No","Sí"]]]],
+   ["Habla",[["habla_precision","Precisión",["","Adecuada","Imprecisa"]],["habla_lengua","Lengua en /s/ /t/ /d/ /n/ /l/",["","Adecuada","Interdental","Lateral"]],["habla_apertura","Apertura al hablar",["","Adecuada","Reducida","Exagerada"]]]],
+   ["Movilidad (praxias)",[["px_lengua","Lengua: subir, bajar, lados, chasquido",["","Adecuada","Limitada","Con temblor/compensación"]],["px_labios","Labios: protruir, sonreír, alternar",["","Adecuada","Limitada","Con compensación"]],["px_mejillas","Mejillas: inflar, chupar (buccinador)",["","Adecuada","Compensa con orbicular","Limitada"]],["px_paladar","Paladar blando: decir /a/ sostenida",["","Eleva simétrico","Eleva poco","Asimétrico"]]]]
+ ],ta:[["func_obs","Observaciones de funciones"]]},
+ {t:"8 · Escala de somnolencia de Epworth",quiz:"ep",items:["Sentado leyendo","Viendo televisión","Sentado e inactivo en un lugar público (teatro, reunión)","Como pasajero en un carro durante una hora sin parar","Recostado en la tarde cuando puede descansar","Sentado conversando con alguien","Sentado tranquilo después de almorzar (sin alcohol)","En un carro, detenido unos minutos en el tráfico"],opts:E3,max:24},
+ {t:"9 · Escala Atenas de insomnio",quiz:"at",items:["Inducción del sueño (tiempo para dormirse)","Despertares durante la noche","Despertar final más temprano de lo deseado","Duración total del sueño","Calidad general del sueño","Sensación de bienestar durante el día","Funcionamiento físico y mental durante el día","Somnolencia durante el día"],opts:["0 · Sin problema","1 · Leve","2 · Marcado","3 · Muy marcado / no durmió"],max:24},
+ {t:"10 · STOP-Bang",quiz:"sb",items:["S · ¿Ronca fuerte?","T · ¿Se siente cansado o somnoliento de día?","O · ¿Alguien la ha visto dejar de respirar dormida?","P · ¿Tiene o recibe tratamiento para presión alta?","B · IMC mayor de 35","A · Edad mayor de 50 años","N · Cuello mayor de 40 cm","G · Sexo masculino"],opts:["0 · No","1 · Sí"],max:8},
+ {t:"11 · EAT-10 (tamizaje de deglución)",quiz:"eat",items:["Mi problema para tragar me ha hecho perder peso","Mi problema para tragar interfiere con comer fuera de casa","Tragar líquidos me exige un esfuerzo extra","Tragar sólidos me exige un esfuerzo extra","Tragar pastillas me exige un esfuerzo extra","Tragar es doloroso","El placer de comer se ve afectado por mi problema para tragar","Cuando trago, la comida se me queda pegada en la garganta","Toso cuando como","Tragar me produce estrés"],opts:["0 · Ningún problema","1","2","3","4 · Problema serio"],max:40},
+ {t:"12 · Cuestionario de Berlín",berlin:1},
+ {t:"13 · Cierre",ta:[["remision","Remisión médica (si aplica)"],["metas","Metas de las semanas 1–6"],["notas","Notas finales de la evaluadora"]]}
+];
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){S={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function field([k,l,t]){if(Array.isArray(t))return `<div><label for="${k}">${l}</label><select id="${k}" data-k="${k}">${t.map(o=>`<option>${esc(o)}</option>`).join("")}</select></div>`;
+ return `<div><label for="${k}">${l}</label><input id="${k}" data-k="${k}" type="${t||"text"}"></div>`}
+const area=([k,l])=>`<div style="margin-top:8px"><label for="${k}">${l}</label><textarea id="${k}" data-k="${k}"></textarea></div>`;
+const BER=[["b1","¿Ronca?",["","Sí","No","No sé"]],["b2","Su ronquido es…",["","Apenas más fuerte que respirar","Como hablar","Más fuerte que hablar","Muy fuerte, se oye en otras piezas"]],["b3","¿Con qué frecuencia ronca?",["","Casi todos los días","3–4 veces por semana","1–2 veces por semana","1–2 veces al mes","Nunca o casi nunca"]],["b4","¿Su ronquido ha molestado a otros?",["","Sí","No"]],["b5","¿Han notado que deja de respirar dormida?",["","Casi todos los días","3–4 veces por semana","1–2 veces por semana","1–2 veces al mes","Nunca o casi nunca"]],["b6","¿Se siente cansada al despertar?",["","Casi todos los días","3–4 veces por semana","1–2 veces por semana","1–2 veces al mes","Nunca o casi nunca"]],["b7","¿Se siente cansada durante el día?",["","Casi todos los días","3–4 veces por semana","1–2 veces por semana","1–2 veces al mes","Nunca o casi nunca"]],["b8","¿Se ha dormido manejando?",["","Sí","No"]],["b9","¿Tiene presión arterial alta?",["","Sí","No","No sé"]]];
+function render(){let h="";
+ for(const s of SEC){h+=`<div class="card"><h2>${s.t}</h2>`;
+  if(s.f)h+=`<div class="g">${s.f.map(field).join("")}</div>`;
+  if(s.link)h+=`<p class="hint" id="link"></p>`;
+  if(s.chips)h+=`<div class="chips">${s.chips.map((c,i)=>`<label><input type="checkbox" data-k="hab${i}" data-l="${esc(c)}">${esc(c)}</label>`).join("")}</div>`;
+  if(s.sub)for(const [n,fs] of s.sub)h+=`<h3 style="font-size:15px;margin:12px 0 6px">${n}</h3><div class="g">${fs.map(field).join("")}</div>`;
+  if(s.quiz)h+=s.items.map((it,i)=>`<div class="q"><span>${i+1}. ${esc(it)}</span><select data-k="${s.quiz}${i}">${["",...s.opts].map(o=>`<option>${esc(o)}</option>`).join("")}</select></div>`).join("")+`<div class="score" id="sc_${s.quiz}"></div>`;
+  if(s.berlin)h+=BER.map(field).join("")+`<div class="score" id="sc_ber"></div>`;
+  if(s.calc)h+=`<div class="score" id="sc_bio"></div>`;
+  if(s.ta)h+=s.ta.map(area).join("");
+  h+=`</div>`}
+ $("app").innerHTML=h;
+ document.querySelectorAll("[data-k]").forEach(el=>{const k=el.dataset.k;
+  if(el.type==="checkbox")el.checked=!!S[k];else if(S[k]!=null)el.value=S[k];
+  el.addEventListener(el.tagName==="SELECT"||el.type==="checkbox"?"change":"input",()=>{S[k]=el.type==="checkbox"?el.checked:el.value;save();calc()})});
+ if(!S.fecha){S.fecha=new Date().toISOString().slice(0,10);$("fecha").value=S.fecha;save()}
+ calc()}
+const num=v=>{const n=parseFloat(String(v||"").replace(",","."));return isNaN(n)?null:n};
+function qsum(p,n){let t=0,c=0;for(let i=0;i<n;i++){const v=S[p+i];if(v){t+=parseInt(v);c++}}return{t,c}}
+function calc(){const R={};
+ let e=qsum("ep",8);R.ep=`Epworth: ${e.t}/24 (${e.c}/8 respondidas) · `+(e.t<=10?"esperado":e.t<=12?"leve":e.t<=15?"moderada":"severa");
+ let a=qsum("at",8);R.at=`Atenas: ${a.t}/24 · `+(a.t<6?"sin insomnio":"sugiere insomnio (6 o más)");
+ let b=qsum("sb",8);R.sb=`STOP-Bang: ${b.t}/8 · `+(b.t<=2?"bajo":b.t<=4?"intermedio":"alto");
+ let t=qsum("eat",10);R.eat=`EAT-10: ${t.t}/40 · `+(t.t>=3?"con riesgo (3 o más)":"sin riesgo");
+ const hi=["Casi todos los días","3–4 veces por semana"];
+ let c1=0;if(S.b1==="Sí")c1++;if(["Más fuerte que hablar","Muy fuerte, se oye en otras piezas"].includes(S.b2))c1++;if(hi.includes(S.b3))c1++;if(S.b4==="Sí")c1++;if(hi.includes(S.b5))c1+=2;
+ let c2=0;if(hi.includes(S.b6))c2++;if(hi.includes(S.b7))c2++;if(S.b8==="Sí")c2++;
+ const imc=(num(S.peso)&&num(S.talla))?num(S.peso)/Math.pow(num(S.talla)/100,2):null;
+ const k1=c1>=2,k2=c2>=2,k3=S.b9==="Sí"||(imc&&imc>30);const pos=[k1,k2,k3].filter(Boolean).length;
+ R.ber=`Berlín: categorías positivas ${pos}/3 (ronquido ${k1?"+":"–"}, cansancio ${k2?"+":"–"}, presión/IMC ${k3?"+":"–"}) · `+(pos>=2?"riesgo alto":"riesgo bajo")+(imc?` · IMC ${imc.toFixed(1)}`:"");
+ const d=num(S.dima),dl=num(S.dimala),tm=num(S.tm),ti=num(S.ti),an=num(S.ancho),al=num(S.altura),cd=num(S.ccd),ci=num(S.cci);let bio=[];
+ if(d&&dl)bio.push(`Índice DIMALA/DIMA: ${(dl*100/d).toFixed(0)} % (${dl*100/d>=50?"dentro de parámetros":"bajo 50 %: posible restricción del frenillo"})`);
+ if(d)bio.push(`DIMA ${d} mm (${d>=40?"40 mm o más":"menor de 40 mm"})`);
+ if(tm&&ti)bio.push(`Tercio inferior/medio: ${(ti/tm).toFixed(2)}`);
+ if(an&&al)bio.push(`Índice facial: ${(al*100/an).toFixed(1)}`);
+ if(cd&&ci)bio.push(`Diferencia comisura-canto: ${Math.abs(cd-ci)} mm`);
+ R.bio=bio.join(" · ")||"Completa las medidas para ver los cálculos";
+ for(const k in R){const el=$("sc_"+k);if(el)el.textContent=R[k]}
+ const lk=$("link");if(lk){const c=(S.codigo||"").trim();lk.innerHTML=c?`Enlace de su portal: <b>https://portal.akunate.com/s1/?m=${encodeURIComponent(c)}</b>`:"Escribe el código para generar el enlace de su portal (ej. GA)."}
+ return R}
+function build(){const R=calc();const L=[];const v=k=>S[k]&&String(S[k]).trim();
+ L.push("VALORACIÓN DE LÍNEA BASE · AKUNATÉ® · OrofacialMetrics® 2.0","Evaluadora: Eliana Rivera","");
+ for(const s of SEC){L.push("== "+s.t+" ==");
+  const all=[...(s.f||[]),...(s.sub?s.sub.flatMap(x=>x[1]):[]),...(s.berlin?BER:[]),...(s.ta||[])];
+  for(const [k,l] of all)if(v(k))L.push(`${l}: ${S[k]}`);
+  if(s.chips){const m=s.chips.filter((c,i)=>S["hab"+i]);L.push("Hábitos: "+(m.join("; ")||"ninguno marcado"))}
+  if(s.quiz){s.items.forEach((it,i)=>{if(v(s.quiz+i))L.push(`  ${i+1}. ${it}: ${S[s.quiz+i]}`)});L.push(R[s.quiz])}
+  if(s.berlin)L.push(R.ber);if(s.calc)L.push(R.bio);
+  if(s.link&&v("codigo"))L.push("Portal: https://portal.akunate.com/s1/?m="+encodeURIComponent(S.codigo.trim()));
+  L.push("")}
+ return L.join("\n")}
+function toast(t){const el=$("toast");el.textContent=t;el.style.display="block";setTimeout(()=>el.style.display="none",2200)}
+$("ver").onclick=()=>{$("out").value=build();$("out").scrollIntoView({behavior:"smooth"})};
+$("copy").onclick=async()=>{$("out").value=build();try{await navigator.clipboard.writeText($("out").value);toast("Resumen copiado")}catch(e){$("out").select();document.execCommand("copy");toast("Copiado")}};
+$("nueva").onclick=()=>{if(!confirm("¿Empezar una valoración nueva? Se borra la actual de este navegador."))return;localStorage.removeItem(KEY);S={};render();$("out").value=""};
+render();
+</script>
+</body></html>
