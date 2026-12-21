@@ -91,7 +91,7 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 <script>
 const IMG={capijama:"/assets/personajes/capijama.png",dormilon:"/assets/personajes/dormilon.png",almohadin:"/assets/personajes/almohadin.png",mosco:"/assets/personajes/mosco.png",s1:"/assets/personajes/suzzzita1.png",s2:"/assets/personajes/suzzzita2.png",s3:"/assets/personajes/suzzzita3.png",s4:"/assets/personajes/suzzzita4.png",s5:"/assets/personajes/suzzzita5.png",s6:"/assets/personajes/suzzzita6.png",conz:"/assets/personajes/conzzzilio.png"};
 const WA="573236209696";
-const SHARE="Hice este autotest de Akunaté y me acordé de ti. Son 3 minutos: descubres qué está pasando con tu sueño y te llevas 3 hábitos sencillos para descansar mejor. https://portal.akunate.com/autotest/";
+const SHARE="Hice este autotest de Akunaté y me acordé de ti. Son 3 minutos: descubres qué señales relacionadas con tu descanso estás experimentando. https://portal.akunate.com/autotest/";
 
 const EXP=[
  {id:"bien",em:"🌙",t:"Bien y descansado",d:"Duermo bien y me siento descansado al despertar."},
@@ -134,6 +134,15 @@ const PROF={
 const ORDER=["alm","mosco","dorm","conz","suz"];
 
 let S={step:"inicio",exp:null,sym:new Set()};
+/* Guarda cada resultado, de forma anónima, en la hoja privada de Google de Akunaté (misma aplicación web de los registros semanales).
+   Sin nombre, correo ni celular: solo un código de resultado, las respuestas y el origen de la visita. */
+const HOJA="https://script.google.com/macros/s/AKfycbwwNP2l40rl9IsOfF046WwlhNySCxJTOz8I1Ojm6dgmdgZRYmiWGatiGSicwLb08QbyMQ/exec";
+const ORIGEN=(()=>{try{const q=new URLSearchParams(location.search);return (q.get("utm_source")||q.get("o")||(document.referrer?new URL(document.referrer).hostname:"directo")).slice(0,40)}catch(e){return "directo"}})();
+function codigoRes(){const a="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let c="AT-";for(let i=0;i<4;i++)c+=a[Math.floor(Math.random()*a.length)];return c}
+function guardar(personaje,nivelTxt){if(S.sent||!HOJA)return;S.sent=true;S.code=S.code||codigoRes();
+ const e=EXP.find(x=>x.id===S.exp),lista=SYM.filter(x=>S.sym.has(x.id)).map(x=>x.t);
+ const texto=[S.code,personaje,S.sym.size,nivelTxt,e?e.t:"",lista.join(", "),ORIGEN].join(" | ");
+ try{fetch(HOJA,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({codigo:"AUTOTEST",semana:"autotest",texto})})}catch(err){}}
 const $v=document.getElementById("view");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function bar(n){document.querySelectorAll("#bar i").forEach((el,i)=>el.classList.toggle("on",i<n))}
@@ -182,7 +191,8 @@ function resultado(){bar(4);
  const LVR=["1 a 3 señales","4 a 7 señales","8 o más"];
  const LVT=["Reconociste pocas señales. Con buenos hábitos y constancia, tu descanso puede mejorar pronto.","Varias señales se suman. Vale la pena un plan guiado para recuperar un sueño profundo.","Reconociste muchas señales. Te recomendamos consultar con un médico especialista en sueño. Akunaté puede acompañarte como complemento, con conocimiento de tu médico."];
  const pimg=P.img?`<img src="${P.img}" alt="${esc(P.n)}">`:`<div class="ph">Conzzzilio<br>ilustración en camino</div>`;
- const msg=encodeURIComponent(`Hola, hice el autotest de Akunaté. Mi perfil: ${P.n}. Señales: ${n}. Quiero agendar mi videollamada.`);
+ S.code=S.code||codigoRes();guardar(P.n,LV[lv]);
+ const msg=encodeURIComponent(`Hola, hice el autotest de Akunaté (código ${S.code}). Mi perfil: ${P.n}. Señales: ${n}. Quiero agendar mi videollamada.`);
  return `<div class="wrap">
  <p class="eyebrow">Tu perfil de sueño</p>
  <h1>Tu perfil se parece al de ${esc(P.n)}</h1>
@@ -196,8 +206,9 @@ function resultado(){bar(4);
  <div class="scale" aria-hidden="true"><span>Menos señales</span><span>Más señales</span></div><p>${LVT[lv]}</p>${S.sym.has("ahogo")?`<div class="note"><b>Importante:</b> despertar con ahogo puede ser una señal de apnea del sueño. Consulta con un médico especialista en sueño; Akunaté te acompaña como complemento, con su conocimiento.</div>`:""}</div>
  <div class="card"><h2 style="font-size:22px">De ${esc(P.n)} a Capijama, tu siguiente paso</h2><p class="muted">Tu resultado es un punto de partida para entender mejor cómo estás descansando. En una videollamada con nuestro equipo podrás conocer cómo trabaja Akunaté, resolver tus dudas y explorar cómo mejorar tu descanso para despertar con más energía, concentrarte y rendir más en tu trabajo y tus proyectos.</p>
  <a class="btn" href="https://wa.me/${WA}?text=${msg}" target="_blank" rel="noopener">Agenda tu videollamada</a></div>
+ <p class="foot">Código de tu resultado: <b>${S.code}</b>. Guardamos tus respuestas de forma anónima, sin datos personales, para mejorar el autotest.</p>
  <button class="link" data-reset>Repetir el autotest</button></div>`}
-function bien(){bar(4);return `<div class="wrap">
+function bien(){bar(4);S.code=S.code||codigoRes();guardar("Capijama","Sin señales");return `<div class="wrap">
  <p class="eyebrow">Tu resultado</p>
  <h1>Ya estás en el nivel Capijama: tu reto es mantenerlo</h1>
  <div class="hero"><img class="goal" src="${IMG.capijama}" alt="Capijama saluda con alegría"></div>
@@ -211,9 +222,10 @@ function bien(){bar(4);return `<div class="wrap">
  <li><b>Sin cafeína ni alcohol</b> en la tarde y la noche.</li>
  <li><b>Higiene nasal</b> y respiración por la nariz.</li></ul></div>
  <div class="card"><h2 style="font-size:22px">Sigue en el nivel Capijama</h2><p class="muted">Te enviamos tips para cuidar tu descanso por WhatsApp.</p>
- <a class="btn" href="https://wa.me/${WA}?text=${encodeURIComponent("Hola, hice el autotest de Akunaté y me salió Capijama. Quiero tips para cuidar mi descanso.")}" target="_blank" rel="noopener">Quiero tips para cuidar mi descanso</a>
+ <a class="btn" href="https://wa.me/${WA}?text=${encodeURIComponent(`Hola, hice el autotest de Akunaté (código ${S.code}) y me salió Capijama. Quiero tips para cuidar mi descanso.`)}" target="_blank" rel="noopener">Quiero tips para cuidar mi descanso</a>
  <p class="muted" style="margin-top:18px">¿Conoces a alguien que vive con cansancio? Este autotest puede ser su primer paso.</p>
  <a class="btn alt" data-share href="https://wa.me/?text=${encodeURIComponent(SHARE)}" target="_blank" rel="noopener">Regálaselo a alguien que vive cansado</a></div>
+ <p class="foot">Código de tu resultado: <b>${S.code}</b>. Guardamos tus respuestas de forma anónima, sin datos personales, para mejorar el autotest.</p>
  <button class="btn alt" data-reset>Repetir el autotest</button></div>`}
 
 function wire(){
