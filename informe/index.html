@@ -232,9 +232,10 @@ const T=k=>I.t[k]!=null?I.t[k]:auto(k);
 function fld(k,l,big){return `<div class="fl"><div class="lh"><label for="t_${k}">${l}</label>${auto(k)!==""||I.t[k]!=null?`<button class="rg" data-rg="${k}" title="Volver a escribirlo a partir de la valoración">↺ desde la valoración</button>`:""}</div><textarea id="t_${k}" data-t="${k}" style="min-height:${big?110:64}px">${esc(T(k))}</textarea></div>`}
 function inp(k,l,ph){return `<div><label for="t_${k}">${l}</label><input type="text" id="t_${k}" data-t="${k}" value="${esc(T(k))}" placeholder="${esc(ph||"")}"></div>`}
 function srcBox(){const n=v("nombre");const R=scores();
- $("src").innerHTML=`<h2>Valoración cargada</h2>${n?`<p><span class="ok">✓ ${esc(S.nombre)}</span> · valoración del ${esc(S.fecha||"")} · Epworth ${R.ep.v} · Atenas ${R.at.v} · STOP-Bang ${R.sb.v} · EAT-10 ${R.eat.v}</p>`:`<p class="warn">No hay una valoración en este navegador. Llénala en /valoracion/ o importa una copia (.json).</p>`}
+ const otro=n&&I.nombre&&I.nombre!==n;if(n&&!I.nombre){I.nombre=n;save()}
+ $("src").innerHTML=(otro?`<p class="warn">Este informe tiene textos y fotos de ${esc(I.nombre)}, pero la valoración cargada es de ${esc(n)}. <button id="bnew">Empezar el informe de ${esc(n)}</button></p>`:"")+`<h2>Valoración cargada</h2>${n?`<p><span class="ok">✓ ${esc(S.nombre)}</span> · valoración del ${esc(S.fecha||"")} · Epworth ${R.ep.v} · Atenas ${R.at.v} · STOP-Bang ${R.sb.v} · EAT-10 ${R.eat.v}</p>`:`<p class="warn">No hay una valoración en este navegador. Llénala en /valoracion/ o importa una copia (.json).</p>`}
  <button class="sec" id="bimp">Importar copia (.json)</button> <span class="hint">La copia trae la valoración y el informe (sin fotos).</span>`;
- $("bimp").onclick=()=>$("fimp").click()}
+ $("bimp").onclick=()=>$("fimp").click();if(otro)$("bnew").onclick=async()=>{localStorage.removeItem(IKEY);I={t:{},sl:{},int:{},plan:{},nombre:n};save();await delAll();for(const k in IMG)delete IMG[k];render()}}
 function render(){srcBox();const R=scores();let h="";
  h+=`<div class="card"><h2>1 · Identificación</h2><div class="g">${inp("remite","Remitido por","Dra. …")}${inp("medico","Médico tratante")}${inp("odonto","Odontólogo tratante")}${inp("f_ent","Entrevista inicial","16-dic-2026 (virtual)")}</div>
  ${fld("motivo","Motivo de consulta")}
@@ -374,7 +375,7 @@ function doPrint(kind){const p=$("print");p.className=kind==="om"?"om":"";p.inne
 $("pIC").onclick=()=>doPrint("ic");$("pOM").onclick=()=>doPrint("om");
 $("exp").onclick=()=>{const b=new Blob([JSON.stringify({valoracion:S,informe:I},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="informe-"+(v("nombre")||"miembro").replace(/\s+/g,"-")+".json";a.click()};
 $("fimp").onchange=()=>{const f=$("fimp").files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const j=JSON.parse(rd.result);if(j.valoracion){S=j.valoracion;localStorage.setItem(VKEY,JSON.stringify(S))}if(j.informe){I=j.informe;I.t=I.t||{};I.sl=I.sl||{};I.int=I.int||{};I.plan=I.plan||{};save()}render();toast("Copia importada")}catch(e){toast("Ese archivo no es una copia válida")}};rd.readAsText(f)};
-$("nuevo").onclick=async()=>{if(!confirm("¿Empezar un informe nuevo? Se borran los textos y las fotos de este informe (la valoración y tu firma se quedan)."))return;localStorage.removeItem(IKEY);I={t:{},sl:{},int:{},plan:{}};await delAll();for(const k in IMG)delete IMG[k];render()};
+$("nuevo").onclick=async()=>{if(!confirm("¿Empezar un informe nuevo? Se borran los textos y las fotos de este informe (la valoración y tu firma se quedan)."))return;localStorage.removeItem(IKEY);I={t:{},sl:{},int:{},plan:{}};if(v("nombre"))I.nombre=v("nombre");save();await delAll();for(const k in IMG)delete IMG[k];render()};
 (async()=>{try{await idb();const all=await allF();for(const k in all)IMG[k]=await loadImg(all[k])}catch(e){toast("Este navegador no permite guardar fotos; súbelas de nuevo si recargas")}render()})();
 </script>
 </body></html>
