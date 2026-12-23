@@ -32,7 +32,7 @@ button{font:inherit;font-weight:bold;border:0;border-radius:99px;padding:9px 16p
 <body><div class="wrap">
 <div style="display:flex;justify-content:space-between;align-items:center"><img src="/assets/logo.png" alt="Akunaté" style="height:38px"><span class="hint">Valoración teleasistida · OrofacialMetrics® 2.0 · MBGR</span></div>
 <h1>Valoración de línea base</h1>
-<p class="hint">Se guarda sola en este navegador mientras escribes. Al final, pulsa <b>Copiar resumen</b> para pegarlo en Notion o pasarlo para el informe.</p>
+<p class="hint">Se guarda sola en este navegador mientras escribes. Al final, pulsa <b>Copiar resumen</b> para pegarlo en Notion, o abre el <a href="/informe/">generador de informes</a> en este mismo navegador.</p>
 <div id="app"></div>
 <div class="card"><h2>Resumen</h2><textarea id="out" readonly></textarea></div>
 </div>
@@ -41,12 +41,17 @@ button{font:inherit;font-weight:bold;border:0;border-radius:99px;padding:9px 16p
 <div id="print"></div>
 <script>
 "use strict";
-const KEY="aku-valoracion-actual";
+// Modo miembro (?modo=miembro): la persona llena sola sus datos, historia y cuestionarios antes de la llamada
+// y se los envía a Eliana por WhatsApp como enlace #d= (los datos viajan solo en el mensaje, nunca al servidor).
+const MIEMBRO=new URLSearchParams(location.search).get("modo")==="miembro";
+const KEY=MIEMBRO?"aku-cuestionario-miembro":"aku-valoracion-actual";
+const MSEC=/^(1|1b|3|4|8|9|10|11|12) ·/,MF=["nombre","edad","nacimiento","ocupacion","ciudad","peso","talla","cuello"];
 const $=id=>document.getElementById(id);
 const E3=["0 · Nunca","1 · Poca","2 · Moderada","3 · Alta"];
 const SN=["","Sí","No"];
 const SEC=[
  {t:"1 · Datos del miembro",f:[["nombre","Nombre completo"],["fecha","Fecha","date"],["nacimiento","Fecha y lugar de nacimiento"],["edad","Edad","number"],["ocupacion","Ocupación"],["ciudad","Ciudad"],["pa","Presión arterial (mmHg)"],["sat","Saturación de O₂ (%)"],["peso","Peso (kg)"],["talla","Talla (cm)"],["cuello","Perímetro de cuello (cm)"],["modalidad","Modalidad",["Teleasistida","Presencial","En casa"]]],ta:[["motivo","Motivo de consulta (en sus palabras)"]]},
+ {t:"1b · Lo que más le importa (motivación y obstáculos)",ta:[["q_cambio","Si esto se resolviera, ¿qué cambiaría en tu vida?"],["q_intento","¿Qué has intentado y qué te cuesta sostener?"]]},
  {t:"2 · Vínculo al programa",f:[["codigo","Código del miembro para el portal (?m=)"],["personaje","Personaje del autotest",["","Agripino","Almohadín","Dormilón","Conzzzilio","Suzzzita"]],["senales","Señales del autotest","number"],["inicio","Fecha de inicio de S1","date"],["nivel","Nivel",["","1 · Algunos inconvenientes (1–3)","2 · Un problema de sueño (4–7)","3 · Posible trastorno (8 o más)"]]],link:1},
  {t:"3 · Anamnesis (historia)",ta:[["cirugias","Cirugías (amígdalas, adenoides, nariz, otras)"],["respiratorio","Rinitis, alergias, sinusitis, nariz tapada, cornetes"],["dental","Dentición, prótesis/implantes, ortodoncia, ATM (dolor, ruidos)"],["medicos","Diagnósticos médicos (HTA, diabetes, tiroides, reflujo, ánimo…)"],["medicamentos","Medicamentos actuales"],["sueno","Horario de sueño: se acuesta, se duerme en, despertares, se levanta, horas totales"],["ronquido","Ronquido, pausas o ahogos observados, boca seca al despertar, nicturia"],["examenes","Exámenes de sueño previos (polisomnografía, poligrafía: IAH, saturación mínima)"],["tratamientos","Tratamientos previos (CPAP, dispositivo, otros) y médico tratante"]]},
  {t:"4 · Hábitos deletéreos",chips:["Respiración por la boca","Apretar los dientes de día","Rechinar de noche (bruxismo)","Morderse uñas","Morder labios / mejillas","Morder objetos (lápiz, gafas)","Masticar chicle a diario","Chupo / succión digital en la infancia","Dormir boca arriba","Pantallas antes de dormir","Cafeína después de las 2 p. m.","Alcohol en la noche","Cigarrillo / vapeo","Comer tarde (menos de 2 h antes de dormir)","Siestas largas","Postura de cabeza adelantada"],ta:[["habitos_obs","Observaciones de hábitos"]]},
@@ -70,6 +75,9 @@ let S={};try{S=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){S={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Precarga desde el enlace (#d=...): los datos viajan solo en el enlace, nunca al servidor ni al repositorio.
 (function(){const m=location.hash.match(/^#d=(.+)$/);if(!m)return;try{const b=atob(m[1].replace(/-/g,"+").replace(/_/g,"/"));const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));
+ // Si la valoración abierta es de otra persona, se guarda aparte y se empieza una nueva: nunca se mezclan dos miembros.
+ const nm=x=>String(x||"").trim().toLowerCase();
+ if(nm(j.nombre)&&nm(S.nombre)&&nm(j.nombre)!==nm(S.nombre)){try{localStorage.setItem("aku-valoracion-anterior-"+nm(S.nombre).replace(/\s+/g,"-"),JSON.stringify(S))}catch(e){}S={};window.__nuevaDe=j.nombre}
  for(const k in j)if(S[k]==null||S[k]==="")S[k]=j[k];save()}catch(e){}history.replaceState(null,"",location.pathname+location.search)})();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function field([k,l,t]){if(Array.isArray(t))return `<div><label for="${k}">${l}</label><select id="${k}" data-k="${k}">${t.map(o=>`<option>${esc(o)}</option>`).join("")}</select></div>`;
@@ -77,8 +85,8 @@ function field([k,l,t]){if(Array.isArray(t))return `<div><label for="${k}">${l}<
 const area=([k,l])=>`<div style="margin-top:8px"><label for="${k}">${l}</label><textarea id="${k}" data-k="${k}"></textarea></div>`;
 const BER=[["b1","¿Ronca?",["","Sí","No","No sé"]],["b2","Su ronquido es…",["","Apenas más fuerte que respirar","Como hablar","Más fuerte que hablar","Muy fuerte, se oye en otras piezas"]],["b3","¿Con qué frecuencia ronca?",["","Casi todos los días","3–4 veces por semana","1–2 veces por semana","1–2 veces al mes","Nunca o casi nunca"]],["b4","¿Su ronquido ha molestado a otros?",["","Sí","No"]],["b5","¿Han notado que deja de respirar dormida?",["","Casi todos los días","3–4 veces por semana","1–2 veces por semana","1–2 veces al mes","Nunca o casi nunca"]],["b6","¿Se siente cansada al despertar?",["","Casi todos los días","3–4 veces por semana","1–2 veces por semana","1–2 veces al mes","Nunca o casi nunca"]],["b7","¿Se siente cansada durante el día?",["","Casi todos los días","3–4 veces por semana","1–2 veces por semana","1–2 veces al mes","Nunca o casi nunca"]],["b8","¿Se ha dormido manejando?",["","Sí","No"]],["b9","¿Tiene presión arterial alta?",["","Sí","No","No sé"]]];
 function render(){let h="";
- for(const s of SEC){h+=`<div class="card"><h2>${s.t}</h2>`;
-  if(s.f)h+=`<div class="g">${s.f.map(field).join("")}</div>`;
+ for(const s of SEC){if(MIEMBRO&&!MSEC.test(s.t))continue;h+=`<div class="card"><h2>${s.t}</h2>`;
+  if(s.f)h+=`<div class="g">${(MIEMBRO?s.f.filter(x=>MF.includes(x[0])):s.f).map(field).join("")}</div>`;
   if(s.link)h+=`<p class="hint" id="link"></p>`;
   if(s.chips)h+=`<div class="chips">${s.chips.map((c,i)=>`<label><input type="checkbox" data-k="hab${i}" data-l="${esc(c)}">${esc(c)}</label>`).join("")}</div>`;
   if(s.sub)for(const [n,fs] of s.sub)h+=`<h3 style="font-size:15px;margin:12px 0 6px">${n}</h3><div class="g">${fs.map(field).join("")}</div>`;
@@ -91,7 +99,7 @@ function render(){let h="";
  document.querySelectorAll("[data-k]").forEach(el=>{const k=el.dataset.k;
   if(el.type==="checkbox")el.checked=!!S[k];else if(S[k]!=null)el.value=S[k];
   el.addEventListener(el.tagName==="SELECT"||el.type==="checkbox"?"change":"input",()=>{S[k]=el.type==="checkbox"?el.checked:el.value;save();calc()})});
- if(!S.fecha){S.fecha=new Date().toISOString().slice(0,10);$("fecha").value=S.fecha;save()}
+ if(!S.fecha){S.fecha=new Date().toISOString().slice(0,10);if($("fecha"))$("fecha").value=S.fecha;save()}
  calc()}
 const num=v=>{const n=parseFloat(String(v||"").replace(",","."));return isNaN(n)?null:n};
 function qsum(p,n){let t=0,c=0;for(let i=0;i<n;i++){const v=S[p+i];if(v){t+=parseInt(v);c++}}return{t,c}}
@@ -149,6 +157,14 @@ function buildPrint(){const R=calc();const v=k=>S[k]&&String(S[k]).trim();
  $("print").innerHTML=h}
 $("imp").onclick=()=>{buildPrint();const t=document.title;document.title="Valoracion-"+(S.nombre||"miembro").trim().replace(/\s+/g,"-")+"-"+(S.fecha||"");window.print();setTimeout(()=>document.title=t,1000)};
 window.addEventListener("beforeprint",buildPrint);
+if(MIEMBRO){document.title="Akunaté® · Antes de tu valoración";document.querySelector("h1").textContent="Antes de tu valoración";
+ document.querySelector(".wrap>p.hint").innerHTML="Llénalo con calma (unos 15 minutos). Se guarda solo en tu teléfono mientras escribes. Al final pulsa <b>Enviar a Eliana</b> y se abre WhatsApp con tus respuestas.";
+ document.querySelector("#out").closest(".card").style.display="none";
+ document.querySelector(".bar").innerHTML='<button id="env">Enviar a Eliana</button>';
+ $("env").onclick=()=>{const j=JSON.stringify(S),b=btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  const msg="Hola Eliana, ya llené el cuestionario antes de mi valoración"+(S.nombre?" ("+S.nombre+")":"")+": https://portal.akunate.com/valoracion/#d="+b;
+  location.href="https://wa.me/573236209696?text="+encodeURIComponent(msg)}}
 render();
+if(window.__nuevaDe)setTimeout(()=>toast("Valoración nueva de "+window.__nuevaDe+" (la anterior quedó guardada aparte)"),300);
 </script>
 </body></html>

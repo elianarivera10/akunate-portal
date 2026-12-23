@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/assets/icon.png">
+<title>Akunaté® · Generador de informes de línea base</title>
+<style>
+/* Generador de informes de línea base: toma la valoración de /valoracion/ (mismo navegador o archivo .json), las fotos y la firma,
+   y arma el Informe clínico y el OrofacialMetrics® 2.0 para imprimir o guardar en PDF.
+   Todo queda en este navegador (localStorage e IndexedDB). El repositorio no contiene datos, fotos ni firmas de nadie. */
+:root{--bg:#f6f3ee;--s:#fff;--ink:#16263f;--mut:#56606f;--line:#e6dfd4;--n:#5b45a0;--ns:#efe9fa;--y:#f4c430;--o:#c8572b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Arial,sans-serif;padding:14px 14px 90px}
+.wrap{max-width:980px;margin:0 auto}h1{font-size:22px;margin:4px 0}h2{font-size:17px;color:var(--n);margin:0 0 8px;border-bottom:2px solid var(--y);padding-bottom:4px}
+h3{font-size:15px;margin:12px 0 6px}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 12px}label{font-size:13px;color:var(--mut);display:block}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;font:inherit;padding:7px 8px;border:1px solid #cfc7ba;border-radius:8px;background:#fff;color:var(--ink)}
+textarea{min-height:64px}.hint{font-size:13px;color:var(--mut)}
+.fl{margin-top:8px}.fl .lh{display:flex;justify-content:space-between;align-items:end;gap:8px}
+.rg{font-size:12px;background:none;color:var(--n);border:1px solid var(--n);padding:2px 8px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--s);border-top:1px solid var(--line);padding:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;z-index:5}
+button{font:inherit;font-weight:bold;border:0;border-radius:99px;padding:9px 16px;background:var(--n);color:#fff;cursor:pointer}button.sec{background:var(--ns);color:var(--n)}
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;display:none;z-index:9}
+.ok{color:#2f7d4f;font-weight:bold}.warn{color:#9a6a00;font-weight:bold}
+.slot{border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0;background:#fcfbf8}
+.slot .row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
+@media(max-width:760px){.slot .row{grid-template-columns:1fr}}
+.cv{width:100%;border-radius:8px;background:#eee;cursor:crosshair;display:block}
+.pv{width:100%;border-radius:8px;background:#eee;display:block}
+.prompt{background:var(--ns);color:var(--n);font-weight:bold;padding:6px 10px;border-radius:8px;margin:6px 0;font-size:14px}
+.sl{display:grid;grid-template-columns:70px 1fr;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
+.mt{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.mt td{border-bottom:1px solid var(--line);padding:4px}.mt input{padding:3px 6px;font-size:13px}
+.chk{display:flex;gap:6px;align-items:flex-start;margin:4px 0;font-size:14px}.chk input{margin-top:3px}
+#print{display:none}
+@media print{body{background:#fff;padding:0}.wrap,.bar,#toast{display:none!important}#print{display:block}}
+/* ---- Estilo del documento impreso (igual a los informes aprobados) ---- */
+#print{font-family:Arial,Helvetica,sans-serif;color:#13213b;font-size:8.6pt;line-height:1.3}
+#print .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #c8572b;padding-bottom:2mm;margin-bottom:3mm}
+#print .hd h1{font-size:13.5pt;margin:0;color:#13213b}#print .hd .r{color:#c8572b;font-weight:bold;font-size:8pt;text-align:right}
+#print h2{font-size:10.5pt;background:#13213b;color:#fff;padding:1.3mm 2.5mm;margin:2.2mm 0 1.2mm;break-after:avoid;border:0}
+#print .pb{break-before:page}
+#print .g{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5mm 4mm;font-size:8.8pt}#print .g span{display:block;color:#5a6780;font-size:7.4pt;text-transform:uppercase}
+#print table{width:100%;border-collapse:collapse;font-size:8.4pt;margin:1mm 0}#print th{background:#e9edf4;text-align:left;padding:1.3mm 2mm;border:1px solid #d5dbe5}#print td{border:1px solid #d5dbe5;padding:.7mm 2mm;vertical-align:top}#print tr{break-inside:avoid}
+#print td.k{font-weight:bold;width:27%}#print .hi{color:#b3261e;font-weight:bold}#print .okc{color:#1f7a4d;font-weight:bold}#print .md{color:#a86400;font-weight:bold}
+#print ul{margin:1mm 0;padding-left:5mm}#print li{margin:.2mm 0}
+#print .box{break-inside:avoid;border:1px solid #d5dbe5;border-left:4px solid #c8572b;background:#fbf8f6;padding:2mm 3mm;margin:2mm 0}
+#print .ruta{display:flex;align-items:center;gap:3mm;margin:1mm 0}#print .ruta img{width:10mm;height:10mm;border-radius:50%;object-fit:contain;padding:1mm;background:#f4c430}#print .ruta img.c{background:#7b4fc9}
+#print .small{font-size:7pt;color:#5a6780}
+#print .ft{margin-top:5mm;display:flex;justify-content:space-between;align-items:flex-end;border-top:1px dashed #c9d0dc;padding-top:2mm;font-size:7.6pt;color:#5a6780;break-inside:avoid}
+#print .ft>div:first-child{flex:1;padding-right:6mm}
+#print .sg{text-align:center;position:relative;min-width:55mm;color:#13213b;font-size:8.5pt;flex-shrink:0}#print .sg span{color:#c8572b;font-weight:bold;font-size:7.5pt}
+#print .sg b{display:block;white-space:nowrap;border-top:2px solid #13213b;padding-top:1mm}
+#print .sg img{position:absolute;bottom:calc(100% - 3.5mm);left:50%;transform:translateX(-50%);height:12mm;width:auto}
+#print .fg{display:grid;grid-template-columns:1fr 1fr;gap:3mm}#print .fc{border:1px solid #d5dbe5;border-radius:2mm;padding:2mm;background:#fbfcfe;break-inside:avoid}
+#print .fc img{width:100%;height:70mm;object-fit:contain;background:#eef1f6;border-radius:1.5mm;display:block}#print .fc .t{color:#c8572b;font-size:7.2pt;font-weight:bold;letter-spacing:.05em;margin-top:1.5mm}#print .fc h4{margin:.5mm 0;font-size:9.5pt}#print .fc p{margin:0;font-size:8.2pt}
+#print .ig{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}#print .ig .fc img{height:40mm;object-fit:cover}#print .ig .fc p{font-size:7.8pt}
+/* OrofacialMetrics® (hoja horizontal) */
+#print.om{font-size:9pt}#print.om .hd{margin-bottom:0}#print.om .hd h1{font-size:14pt;letter-spacing:.02em}#print.om .sub{font-size:9.5pt;color:#3b4a63;margin-top:1mm}
+#print.om .ph{display:grid;grid-template-columns:1.25fr 1.15fr .62fr .72fr;gap:3mm;margin:3.5mm 0}
+#print.om .ph>div{border:1px solid #d5dbe5;border-radius:2mm;background:#f7f9fc;padding:1.5mm;text-align:center}
+#print.om .ph b{display:block;font-size:8pt;margin-bottom:1mm}#print.om .ph img{height:57mm;max-width:100%;object-fit:contain;border-radius:1mm}
+#print.om th{background:#13213b;color:#fff;padding:1.6mm 2mm;border:0}#print.om td{padding:1.3mm 2mm}#print.om td:first-child{font-weight:bold}
+#print.om .nt{font-size:7.6pt;color:#3b4a63;margin-top:2mm;line-height:1.35}#print.om .ft{margin-top:3mm;font-size:8pt}
+</style>
+<style id="pg"></style>
+</head>
+<body><div class="wrap">
+<div style="display:flex;justify-content:space-between;align-items:center"><img src="/assets/logo.png" alt="Akunaté" style="height:38px"><span class="hint">Informes de línea base · OrofacialMetrics® 2.0</span></div>
+<h1>Generador de informes</h1>
+<p class="hint">Paso 1: llena la valoración en <a href="/valoracion/">/valoracion/</a> en este mismo navegador. Paso 2: aquí cargas las fotos, tocas los puntos, eliges los hallazgos y revisas los textos (vienen escritos a partir de la valoración). Paso 3: imprime los dos PDF. Todo se guarda solo en este navegador.</p>
+<div class="card" id="src"></div>
+<div id="app"></div>
+</div>
+<div class="bar"><button id="pIC">Imprimir informe clínico</button><button id="pOM">Imprimir OrofacialMetrics®</button><button id="exp" class="sec">Guardar copia (.json)</button><button id="nuevo" class="sec">Nuevo informe</button></div>
+<div id="toast"></div>
+<div id="print"></div>
+<input type="file" id="fimp" accept=".json,application/json" hidden>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const VKEY="aku-valoracion-actual",IKEY="aku-informe-actual",FKEY="aku-firma";
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// Texto del usuario a HTML: escapa y convierte **negrita** y saltos de línea.
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
+const f1=n=>n==null||isNaN(n)?"—":n.toFixed(1).replace(".",",");
+const f2=n=>n==null||isNaN(n)?"—":n.toFixed(2).replace(".",",");
+const num=v=>{const n=parseFloat(String(v||"").replace(",","."));return isNaN(n)?null:n};
+const ld=k=>{try{return JSON.parse(localStorage.getItem(k)||"{}")||{}}catch(e){return{}}};
+let S=ld(VKEY),I=ld(IKEY);I.t=I.t||{};I.sl=I.sl||{};I.int=I.int||{};I.plan=I.plan||{};
+const save=()=>{try{localStorage.setItem(IKEY,JSON.stringify(I))}catch(e){toast("No se pudo guardar: espacio del navegador lleno")}};
+function toast(t){const el=$("toast");el.textContent=t;el.style.display="block";setTimeout(()=>el.style.display="none",2400)}
+
+/* ---------- Fotos en IndexedDB (no salen del navegador) ---------- */
+let DB;const IMG={};
+function idb(){return new Promise((ok,ko)=>{const r=indexedDB.open("aku-informe",1);r.onupgradeneeded=()=>r.result.createObjectStore("fotos");r.onsuccess=()=>{DB=r.result;ok()};r.onerror=()=>ko(r.error)})}
+const tx=(m)=>DB.transaction("fotos",m).objectStore("fotos");
+const putF=(k,v)=>new Promise(ok=>{const r=tx("readwrite").put(v,k);r.onsuccess=ok;r.onerror=ok});
+const delAll=()=>new Promise(ok=>{const r=tx("readwrite").clear();r.onsuccess=ok;r.onerror=ok});
+const allF=()=>new Promise(ok=>{const o={};const r=tx("readonly").openCursor();r.onsuccess=()=>{const c=r.result;if(c){o[c.key]=c.value;c.continue()}else ok(o)};r.onerror=()=>ok(o)});
+const loadImg=src=>new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=src});
+async function fileToData(file,max=1800){const im=await loadImg(URL.createObjectURL(file));if(!im)return null;const s=Math.min(1,max/Math.max(im.width,im.height));
+ const c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.9)}
+
+/* ---------- Fotos y puntos de OrofacialMetrics® ---------- */
+const OM=[
+ {id:"f",n:"1. Rostro frente",cap:"Rostro frente (tercios & asimetría)",ar:.8,pts:[["G","glabela (entre las cejas)"],["Sn","subnasal (base de la nariz)"],["Me","mentón (punto más bajo)"],["ExD","canto externo del ojo DERECHO de la persona (a tu izquierda)"],["ExI","canto externo del ojo IZQUIERDO de la persona (a tu derecha)"],["ChD","comisura DERECHA de la persona (a tu izquierda)"],["ChI","comisura IZQUIERDA de la persona (a tu derecha)"]],ln:[["G","Sn"],["Sn","Me"],["ExD","ChD"],["ExI","ChI"]]},
+ {id:"p",n:"2. Rostro perfil",cap:"Rostro perfil (ángulos faciales)",ar:.8,pts:[["G","glabela"],["Cm","columela (debajo de la punta de la nariz)"],["Sn","subnasal"],["Ls","labio superior (punto más adelantado)"],["Pg","pogonion blando (punto más adelantado del mentón)"],["C","punto cervical (unión mentón–cuello)"],["Cu","punto del contorno del cuello, más abajo de C"]],ln:[["Cm","Sn"],["Sn","Ls"],["G","Sn"],["Sn","Pg"],["Pg","C"],["C","Cu"]]},
+ {id:"pl",n:"3. Postura perfil",cap:"Postura perfil (eje CVA)",ar:.45,pts:[["Tr","trago (oreja)"],["C7","apófisis espinosa de C7 (vértebra prominente de la nuca)"],["Ac","acromion (punta del hombro)"],["Ma","maléolo (tobillo)"]],ln:[["C7","Tr"],["Ac","Tr"],["Ac","Ma"]]},
+ {id:"pf",n:"4. Postura frente",cap:"Postura frente (báscula)",ar:.55,pts:[["ExD","ojo DERECHO de la persona (a tu izquierda)"],["ExI","ojo IZQUIERDO de la persona (a tu derecha)"],["AcD","hombro DERECHO de la persona (a tu izquierda)"],["AcI","hombro IZQUIERDO de la persona (a tu derecha)"]],ln:[["ExD","ExI"],["AcD","AcI"]]}
+];
+/* ---------- Registro intraoral y funcional: catálogo de hallazgos (revisar y ampliar) ---------- */
+const IO=[
+ {id:"ftp",t:"POSICIÓN LINGUAL · FRIEDMAN (FTP)",cat:[
+  ["Friedman grado I","con la boca abierta y la lengua en reposo se ven la úvula y las amígdalas completas."],
+  ["Friedman grado II","se ve la úvula, pero no las amígdalas."],
+  ["Friedman grado III","se ve el paladar blando, pero no la úvula."],
+  ["Friedman grado IV","con la boca abierta solo se ve el paladar duro."],
+  ["Friedman grado IV con lengua que se retrae","con la boca abierta solo se ve el paladar duro (grado IV). La lengua se retrae casi de forma automática, lo que puede dificultar el paso del aire durante el sueño."]]},
+ {id:"bos",t:"MANIOBRA DE BOSTEZO",cat:[
+  ["Elevación del velo del paladar","punto de mayor elevación del velo durante el bostezo imitado, sin cierre de la boca. Línea base para comparar en S6 y S12."],
+  ["Elevación reducida del velo del paladar","el velo se eleva poco durante el bostezo imitado. Línea base para comparar en S6 y S12."]]},
+ {id:"fon",t:"MANIOBRA DE FONACIÓN \"A-A-A\"",cat:[
+  ["Elevación del velo en fonación","elevación del velo en la emisión intermitente de /a/. Maniobra incluida en el entrenamiento orofaríngeo."],
+  ["Elevación del velo reducida en fonación","el velo se eleva poco en la emisión intermitente de /a/. Maniobra incluida en el entrenamiento orofaríngeo."],
+  ["Elevación asimétrica del velo","el velo se eleva más de un lado en la emisión de /a/."]]},
+ {id:"mas",t:"MASTICACIÓN",cat:[
+  ["Masticación bilateral alternada","alterna ambos lados con labios cerrados y ritmo adecuado."],
+  ["Masticación unilateral crónica","predominio del lado derecho y poco vigor masticatorio."],
+  ["Masticación unilateral crónica","predominio del lado izquierdo y poco vigor masticatorio."],
+  ["Masticación con labios abiertos","mastica con los labios separados, con escape de ruido y aire."]]},
+ {id:"liq",t:"DEGLUCIÓN DE LÍQUIDO",cat:[
+  ["Sellado labial efectivo","buen sellado labial al tragar agua; la fase oral es efectiva."],
+  ["Deglución con contracción perioral","al tragar contrae los labios y el mentón para ayudarse."],
+  ["Deglución con interposición lingual","la lengua se apoya entre los dientes al tragar."]]},
+ {id:"air",t:"SOSTENER AIRE EN LAS MEJILLAS",cat:[
+  ["Sostiene el aire sin compensaciones","infla y sostiene ambas mejillas con buen sellado."],
+  ["Tensión aumentada del mentoniano","para sostener el aire recluta de más el músculo mentoniano (mentón tenso), una compensación de la musculatura perioral."],
+  ["Escape de aire","no logra sostener el aire: el sellado labial se pierde."]]},
+ {id:"chu",t:"CHUPAR MEJILLAS",cat:[
+  ["Buccinador con buena función","hunde ambas mejillas de forma simétrica y sostenida."],
+  ["Debilidad del buccinador y del soporte perioral","no logra hundir las mejillas; compensa frunciendo los labios. Esta debilidad sugiere que podría dormir con la boca abierta, lo que se relaciona con la boca seca al despertar y la cefalea matutina."]]},
+ {id:"aco",t:"ACOPLAMIENTO LINGUAL",cat:[
+  ["Acopla y sostiene la lengua en el paladar","el ápice queda detrás de los incisivos superiores y todo el cuerpo de la lengua se adosa al paladar."],
+  ["No logra acoplar la lengua al paladar","el ápice no llega detrás de los incisivos superiores ni el cuerpo de la lengua se adosa al paladar. En parte influye un paladar algo estrecho, pero indica sobre todo debilidad marcada del geniogloso."],
+  ["Acopla, pero no sostiene","logra el acoplamiento por un momento y lo pierde: falta resistencia del geniogloso."]]},
+ {id:"x1",t:"OTRO REGISTRO",cat:[]}
+];
+/* ---------- Plan estándar (se marca lo que aplica) ---------- */
+const PLAN=[
+ ["nasal","**Higiene nasal:** lavado con agua tibia, masaje nasal y técnica de sonado."],
+ ["oro","**Entrenamiento orofacial y orofaríngeo:** elevación y fuerza lingual (geniogloso), velo del paladar (fonación), buccinador y masticación bilateral alternada."],
+ ["nucleo","**Núcleo transversal:** respiración nasal, deglución, hidratación y conciencia postural diurna (cabeza y hombros)."],
+ ["sueno","**Higiene del sueño** con pequeños hábitos."],
+ ["adh","Apoyo a la adherencia al tratamiento indicado por su médico (CPAP, dispositivo de avance mandibular u otro)."],
+ ["viaje","Programa viajero para sus viajes."]
+];
+const PJIMG={"Agripino":"mosco.png","Almohadín":"almohadin.png","Dormilón":"dormilon.png","Conzzzilio":"conzzzilio.png","Suzzzita":"suzzzita1.png"};
+
+/* ---------- Cálculos ---------- */
+function qsum(p,n){let t=0,c=0;for(let i=0;i<n;i++){const v=S[p+i];if(v){t+=parseInt(v);c++}}return{t,c}}
+function scores(){const R={};
+ const e=qsum("ep",8),a=qsum("at",8),b=qsum("sb",8),t=qsum("eat",10);
+ R.ep={v:e.t,c:e.c,cat:e.t<=10?"normal":e.t<=12?"leve":e.t<=15?"moderada":"severa"};
+ R.at={v:a.t,c:a.c,pos:a.t>=6};R.sb={v:b.t,c:b.c,cat:b.t<=2?"bajo":b.t<=4?"intermedio":"alto"};R.eat={v:t.t,c:t.c,pos:t.t>=3};
+ const hi=["Casi todos los días","3–4 veces por semana"];let c1=0,c2=0;
+ if(S.b1==="Sí")c1++;if(["Más fuerte que hablar","Muy fuerte, se oye en otras piezas"].includes(S.b2))c1++;if(hi.includes(S.b3))c1++;if(S.b4==="Sí")c1++;if(hi.includes(S.b5))c1+=2;
+ if(hi.includes(S.b6))c2++;if(hi.includes(S.b7))c2++;if(S.b8==="Sí")c2++;
+ const imc=(num(S.peso)&&num(S.talla))?num(S.peso)/Math.pow(num(S.talla)/100,2):null;
+ const k1=c1>=2,k2=c2>=2,k3=S.b9==="Sí"||(imc&&imc>30);R.ber={k1,k2,k3,pos:[k1,k2,k3].filter(Boolean).length,any:["b1","b5","b6","b7","b9"].some(k=>S[k])};R.imc=imc;
+ return R}
+const P=(id,k)=>{const s=I.sl[id],im=IMG[id];if(!s||!s.pts||!im)return null;const p=s.pts[k];if(!p||p.x<0)return null;return{x:p.x*im.width,y:p.y*im.height}};
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const ang=(a,b,c)=>{const v1=Math.atan2(a.y-b.y,a.x-b.x),v2=Math.atan2(c.y-b.y,c.x-b.x);let d=Math.abs(v1-v2)*180/Math.PI;return d>180?360-d:d};
+function metrics(){const M={};let a,b,c,d;
+ if((a=P("f","G"))&&(b=P("f","Sn"))&&(c=P("f","Me")))M.ter=dist(b,c)/dist(a,b);
+ if((a=P("f","ExD"))&&(b=P("f","ChD"))&&(c=P("f","ExI"))&&(d=P("f","ChI"))){const l=dist(a,b),r=dist(c,d);M.asi=Math.abs(l-r)/((l+r)/2)*100}
+ if((a=P("p","Cm"))&&(b=P("p","Sn"))&&(c=P("p","Ls")))M.nl=ang(a,b,c);
+ if((a=P("p","G"))&&(b=P("p","Sn"))&&(c=P("p","Pg")))M.cx=ang(a,b,c);
+ if((a=P("p","Pg"))&&(b=P("p","C"))&&(c=P("p","Cu")))M.cm=ang(a,b,c);
+ if((a=P("pl","Tr"))&&(b=P("pl","C7"))){M.cva=Math.atan2(b.y-a.y,Math.abs(a.x-b.x))*180/Math.PI;const fw=Math.sign(a.x-b.x)||1;
+  if((c=P("pl","Ac")))M.ta=Math.atan2((a.x-c.x)*fw,c.y-a.y)*180/Math.PI}
+ if((a=P("pf","ExD"))&&(b=P("pf","ExI"))){M.inc=Math.abs(Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI);M.incL=b.y>a.y?"izquierda":"derecha"}
+ if((a=P("pf","AcD"))&&(b=P("pf","AcI"))){M.bas=Math.abs(Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI);M.basL=b.y>a.y?"izquierdo":"derecho"}
+ return M}
+// Filas del OrofacialMetrics®: [clave, parámetro, valor, rango, interpretación automática, fuera de rango]
+function omRows(M){const R=[];const add=(k,n,v,rg,it,out)=>{if(v!=null)R.push({k,n,v,rg,it:I.int[k]||it,out})};
+ const t=M.ter;add("ter","Proporción de tercios faciales (inferior : medio)",t==null?null:f2(t)+" : 1,0","0,95 – 1,05",t<.95?"Tercio inferior reducido respecto al medio":t>1.05?"Tercio inferior aumentado respecto al medio":"Tercios medio e inferior proporcionados",t<.95||t>1.05);
+ add("asi","Asimetría bilateral (canto externo – comisura)",M.asi==null?null:f1(M.asi)+" %","< 5,0 %",M.asi<5?"Simetría dentro de parámetros":"Asimetría por encima del rango",M.asi>=5);
+ add("nl","Ángulo nasolabial",M.nl==null?null:f1(M.nl)+"°","90,0° – 110,0°",M.nl<90?"Ángulo nasolabial agudo":M.nl>110?"Ángulo nasolabial obtuso":"Ángulo nasolabial armónico",M.nl<90||M.nl>110);
+ add("cx","Convexidad de perfil (G – Sn – Pg)",M.cx==null?null:f1(M.cx)+"°","165,0° – 175,0°",M.cx<165?"Perfil convexo: mentón retruido respecto a la frente":M.cx>175?"Perfil recto: mentón alineado con la frente":"Perfil levemente convexo, dentro de parámetros",M.cx<165);
+ add("cm","Ángulo cervicomentoniano",M.cm==null?null:f1(M.cm)+"°","105,0° – 120,0°",M.cm>120?"Ángulo obtuso y poco definido entre el mentón y el cuello (tejido blando submentoniano)":M.cm<105?"Ángulo cervicomentoniano agudo":"Ángulo cervicomentoniano definido",M.cm>120||M.cm<105);
+ add("cva","Ángulo craneovertebral (CVA)",M.cva==null?null:f1(M.cva)+"°","50,0° – 55,0°",M.cva<50?"CVA reducido: proyección anterior de la cabeza":"Valor angular conservado",M.cva<50);
+ add("ta","Alineación trago – acromion",M.ta==null?null:f1(Math.abs(M.ta))+"° "+(M.ta>=0?"anterior":"posterior"),"0° (vertical)",M.ta>=5?"Cabeza proyectada hacia adelante respecto al hombro":M.ta>=2?"Cabeza discretamente proyectada hacia adelante respecto al hombro":M.ta<=-2?"Cabeza por detrás de la línea del hombro":"Cabeza alineada con el hombro",Math.abs(M.ta)>=2);
+ add("inc","Inclinación lateral cefálica",M.inc==null?null:f1(M.inc)+"°","< 2,0°",M.inc<2?"Cabeza nivelada en el plano frontal":"Cabeza inclinada hacia la "+M.incL,M.inc>=2);
+ add("bas","Báscula biacromial (hombros)",M.bas==null?null:f1(M.bas)+"°","< 2,0°",M.bas<2?"Hombros nivelados":"Hombros asimétricos: hombro "+M.basL+" más bajo (desnivel escapular)",M.bas>=2);
+ return R}
+
+/* ---------- Borradores automáticos a partir de la valoración ---------- */
+const v=k=>S[k]&&String(S[k]).trim();
+const join=a=>a.filter(Boolean).join(". ")+(a.filter(Boolean).length?".":"");
+function hab(){const L=["Respiración por la boca","Apretar los dientes de día","Rechinar de noche (bruxismo)","Morderse uñas","Morder labios / mejillas","Morder objetos (lápiz, gafas)","Masticar chicle a diario","Chupo / succión digital en la infancia","Dormir boca arriba","Pantallas antes de dormir","Cafeína después de las 2 p. m.","Alcohol en la noche","Cigarrillo / vapeo","Comer tarde (menos de 2 h antes de dormir)","Siestas largas","Postura de cabeza adelantada"];return L.filter((x,i)=>S["hab"+i])}
+function auto(k){const R=scores(),M=metrics(),nm=(v("nombre")||"").split(/\s+/)[0]||"el miembro";
+ switch(k){
+ case "motivo":return v("motivo")||"";
+ case "q1":return v("q_cambio")||"";case "q2":return v("q_intento")||"";
+ case "dx":return v("examenes")||"";case "trat":return v("tratamientos")||"";
+ case "otros":return join([v("medicos"),v("medicamentos")&&"Medicamentos: "+S.medicamentos]);
+ case "qx":return v("cirugias")||"";case "resp":return v("respiratorio")||"";
+ case "odo":return v("dental")||"";
+ case "habp":return join([hab().length&&"Hábitos: "+hab().join(", ").toLowerCase(),v("habitos_obs")]);
+ case "antro":return join([v("cuello")&&"Perímetro cervical: "+S.cuello+" cm",R.imc&&"IMC "+f1(R.imc),v("pa")&&"Presión arterial "+S.pa+" mmHg",v("sat")&&"SpO₂ "+S.sat+" %"]);
+ case "m_resp":return join([v("resp_modo")&&"Modo "+S.resp_modo.toLowerCase(),v("sellado")&&"sellado labial en reposo: "+S.sellado.toLowerCase(),v("lengua_reposo")&&"lengua en reposo "+S.lengua_reposo.toLowerCase(),v("narinas")&&"narinas: "+S.narinas.toLowerCase(),v("ronquido")]);
+ case "m_len":return join([v("px_lengua")&&"Movilidad "+S.px_lengua.toLowerCase(),v("frenillo")&&"frenillo lingual "+S.frenillo.toLowerCase(),v("lengua")&&"aspecto "+S.lengua.toLowerCase(),v("paladar")&&"paladar "+S.paladar.toLowerCase(),v("ftp")&&"**Friedman grado "+S.ftp+"**"]);
+ case "m_mas":return join([v("mast_tipo")&&"**"+S.mast_tipo+"**",v("mast_corte")&&"corte con "+S.mast_corte.toLowerCase(),v("mast_labios")&&"labios "+S.mast_labios.toLowerCase(),v("mast_ritmo")&&"ritmo "+S.mast_ritmo.toLowerCase(),v("px_mejillas")&&"mejillas: "+S.px_mejillas.toLowerCase()]);
+ case "m_deg":return join([v("deg_lengua")&&"Lengua "+S.deg_lengua.toLowerCase(),v("deg_perioral")&&"contracción perioral "+S.deg_perioral.toLowerCase(),v("deg_cabeza")&&"movimiento de cabeza "+S.deg_cabeza.toLowerCase(),S.deg_residuo==="Sí"&&"residuos después de tragar",S.deg_tos==="Sí"&&"tos o carraspeo al tragar",R.eat.c&&"EAT-10: "+R.eat.v+"/40"]);
+ case "m_hab":return hab().join(", ")||"";
+ case "m_atm":return "";
+ case "m_pos":{const r=omRows(M);return r.length?r.map(x=>(x.out?"**":"")+x.n.split(" (")[0]+" "+x.v+(x.out?"**":"")).join(" · ")+". Ver reporte OrofacialMetrics® 2.0 adjunto.":""}
+ case "nota_tam":return "";
+ case "sint":{const io=IO.filter(o=>(I.sl[o.id]||{}).h4&&IMG[o.id]).map(o=>I.sl[o.id].h4.toLowerCase());const om=omRows(M).filter(x=>x.out).map(x=>x.it.split(":")[0].toLowerCase());
+  const tam=[R.ep.c&&"Epworth "+R.ep.v+" ("+R.ep.cat+")",R.at.c&&"Atenas "+R.at.v+(R.at.pos?" (sugiere insomnio)":""),R.ber.any&&"Berlín "+R.ber.pos+"/3",R.eat.c&&"EAT-10 "+R.eat.v+(R.eat.pos?" (con riesgo)":"")].filter(Boolean);
+  return (v("edad")?"Persona de "+S.edad+" años. ":"")+(tam.length?"La línea base muestra "+tam.join(", ")+". ":"")+((io.length||om.length)?"En lo miofuncional se encuentran "+[...io,...om].join(", ")+". ":"")+"Estos hallazgos son susceptibles de entrenamiento miofuncional orofacial y orofaríngeo"+(v("examenes")||v("tratamientos")?" como **complemento** del tratamiento médico.":".")}
+ case "coord":return I.t.equipo==="no"?"Por las señales encontradas, se sugiere que "+nm+" consulte con un médico especialista en sueño. Akunaté® acompaña como complemento y no reemplaza la valoración médica.":nm+" cuenta con equipo médico y odontológico tratante. **No se emite remisión.**\nAkunaté® participa como **complemento**, con conocimiento de su médico tratante, sin reemplazar el tratamiento indicado.";
+ case "seg":return "";
+ case "ind_extra":return "Energía al despertar (0–10) | \nTiempo en cama al despertar | ";
+ }return ""}
+const T=k=>I.t[k]!=null?I.t[k]:auto(k);
+
+/* ---------- Pantalla ---------- */
+function fld(k,l,big){return `<div class="fl"><div class="lh"><label for="t_${k}">${l}</label>${auto(k)!==""||I.t[k]!=null?`<button class="rg" data-rg="${k}" title="Volver a escribirlo a partir de la valoración">↺ desde la valoración</button>`:""}</div><textarea id="t_${k}" data-t="${k}" style="min-height:${big?110:64}px">${esc(T(k))}</textarea></div>`}
+function inp(k,l,ph){return `<div><label for="t_${k}">${l}</label><input type="text" id="t_${k}" data-t="${k}" value="${esc(T(k))}" placeholder="${esc(ph||"")}"></div>`}
+function srcBox(){const n=v("nombre");const R=scores();
+ const otro=n&&I.nombre&&I.nombre!==n;if(n&&!I.nombre){I.nombre=n;save()}
+ $("src").innerHTML=(otro?`<p class="warn">Este informe tiene textos y fotos de ${esc(I.nombre)}, pero la valoración cargada es de ${esc(n)}. <button id="bnew">Empezar el informe de ${esc(n)}</button></p>`:"")+`<h2>Valoración cargada</h2>${n?`<p><span class="ok">✓ ${esc(S.nombre)}</span> · valoración del ${esc(S.fecha||"")} · Epworth ${R.ep.v} · Atenas ${R.at.v} · STOP-Bang ${R.sb.v} · EAT-10 ${R.eat.v}</p>`:`<p class="warn">No hay una valoración en este navegador. Llénala en /valoracion/ o importa una copia (.json).</p>`}
+ <button class="sec" id="bimp">Importar copia (.json)</button> <span class="hint">La copia trae la valoración y el informe (sin fotos).</span>`;
+ $("bimp").onclick=()=>$("fimp").click();if(otro)$("bnew").onclick=async()=>{localStorage.removeItem(IKEY);I={t:{},sl:{},int:{},plan:{},nombre:n};save();await delAll();for(const k in IMG)delete IMG[k];render()}}
+function render(){srcBox();const R=scores();let h="";
+ h+=`<div class="card"><h2>1 · Identificación</h2><div class="g">${inp("remite","Remitido por","Dra. …")}${inp("medico","Médico tratante")}${inp("odonto","Odontólogo tratante")}${inp("f_ent","Entrevista inicial","16-dic-2026 (virtual)")}</div>
+ ${fld("motivo","Motivo de consulta")}
+ <h3>Lo que más le importa · motivación y obstáculos</h3>${fld("q1","Si esto se resolviera, ¿qué cambiaría en su vida?")}${fld("q2","¿Qué ha intentado y qué le cuesta sostener?")}</div>`;
+ h+=`<div class="card"><h2>2 · Antecedentes</h2>${fld("dx","Diagnóstico de sueño (si lo tiene)")}${fld("trat","Tratamiento médico en curso")}${fld("otros","Otros diagnósticos y manejo")}${fld("qx","Antecedentes quirúrgicos")}${fld("resp","Respiratorio / nariz")}${fld("odo","Odontológicos / ATM")}${fld("habp","Hábitos y medidas previas")}${fld("antro","Antropometría")}
+ <h3>Polisomnografía o poligrafía (déjalo vacío si no tiene)</h3><div class="g">${[["psg_t","Estudio, lugar y fecha"],["iah","IAH /h"],["iahs","IAH supino /h"],["odi","ODI /h"],["spmin","SpO₂ mín. %"],["spmed","SpO₂ media %"],["t90","T90 %"],["efi","Eficiencia %"],["tts","TTS h"],["n3","N3 %"],["mor","MOR %"],["ronq","Ronquido % del sueño"],["impp","IMPP /h"]].map(([k,l])=>inp(k,l)).join("")}</div></div>`;
+ h+=`<div class="card"><h2>3 · Tamizajes</h2><p class="hint">Salen solos de la valoración: Epworth ${R.ep.v}/24 (${R.ep.cat}) · Atenas ${R.at.v}/24 · STOP-Bang ${R.sb.v}/8 · Berlín ${R.ber.pos}/3 · EAT-10 ${R.eat.v}/40.</p>${fld("nota_tam","Nota de los tamizajes (opcional)")}</div>`;
+ h+=`<div class="card"><h2>4 · Evaluación miofuncional (MBGR)</h2>${fld("m_resp","Respiración")}${fld("m_len","Lengua")}${fld("m_mas","Masticación")}${fld("m_deg","Deglución")}${fld("m_hab","Hábitos parafuncionales")}${fld("m_atm","ATM")}${fld("m_pos","Postura y OrofacialMetrics® 2.0 (se llena con los puntos de las fotos)")}</div>`;
+ h+=`<div class="card"><h2>5 · Fotos de OrofacialMetrics® 2.0</h2><p class="hint">Sube cada foto, ajusta el encuadre y toca los puntos en el orden que se pide. Los ángulos salen solos. Puedes corregir la interpretación de cada medida.</p>${OM.map(o=>slotHTML(o,true)).join("")}<div id="omt"></div></div>`;
+ h+=`<div class="card"><h2>5b · Registro intraoral y funcional</h2><p class="hint">Sube la captura, encuádrala y elige el hallazgo del catálogo (luego puedes ajustar el texto). Las tarjetas sin foto no salen en el informe.</p>${IO.map(o=>slotHTML(o,false)).join("")}</div>`;
+ h+=`<div class="card"><h2>6 · Síntesis</h2>${fld("sint","Síntesis (se escribe a partir de todo lo anterior)",1)}<div class="g" style="margin-top:8px">${inp("pj","Personaje del autotest",v("personaje")||"")}${inp("sen","Señales del autotest",v("senales")||"")}</div></div>`;
+ h+=`<div class="card"><h2>7 · Plan Akunaté®</h2>${PLAN.map(([k,t])=>`<label class="chk"><input type="checkbox" data-plan="${k}" ${I.plan[k]!==false&&(I.plan[k]||["nasal","oro","nucleo","sueno"].includes(k))?"checked":""}><span>${md(t)}</span></label>`).join("")}${fld("plan_x","Otros puntos del plan (uno por línea)")}</div>`;
+ h+=`<div class="card"><h2>8 · Indicadores de seguimiento</h2><p class="hint">Los tamizajes, la FTP, la masticación y las medidas fuera de rango entran solos. Agrega otros como "Indicador | valor", uno por línea.</p>${fld("ind_extra","Indicadores adicionales")}</div>`;
+ h+=`<div class="card"><h2>9 · Coordinación con el equipo tratante</h2><label class="chk"><input type="radio" name="eq" value="si" ${I.t.equipo!=="no"?"checked":""}>Ya tiene equipo médico: no se remite</label><label class="chk"><input type="radio" name="eq" value="no" ${I.t.equipo==="no"?"checked":""}>Sugerir consulta con médico especialista en sueño</label>${fld("coord","Texto de coordinación (una idea por línea)")}</div>`;
+ h+=`<div class="card"><h2>Firma</h2><p class="hint">Sube tu firma (PNG con fondo transparente) una sola vez: queda guardada solo en este navegador.</p><div class="g">${inp("cred","Firma: nombre y títulos","Eliana Rivera, SLP, MSc, PhD")}${inp("cargo","Cargo","Líder Científica · Akunaté®")}</div><p><input type="file" id="ffirma" accept="image/png,image/*"> <span id="firmaok" class="hint"></span></p></div>`;
+ $("app").innerHTML=h;bind();OM.forEach(o=>drawSlot(o));IO.forEach(o=>drawSlot(o));omTable();
+ $("firmaok").innerHTML=localStorage.getItem(FKEY)?'<span class="ok">✓ Firma guardada</span>':"Sin firma todavía"}
+function slotHTML(o,om){const s=I.sl[o.id]||{};
+ return `<div class="slot" id="s_${o.id}"><b>${om?esc(o.n):esc(o.t)}</b> <input type="file" accept="image/*" data-up="${o.id}">
+ <div class="row"><div>${om?`<div class="prompt" id="pr_${o.id}"></div>`:""}<canvas class="cv" id="cv_${o.id}" width="10" height="10"></canvas>
+ ${om?`<p><button class="sec" data-undo="${o.id}">Deshacer punto</button> <button class="sec" data-clr="${o.id}">Borrar puntos</button> <button class="sec" id="om_${o.id}" data-skip="${o.id}" style="display:none">Omitir</button></p><p class="hint">Primero acerca y encuadra la foto (así sale en el informe); luego toca los puntos.</p>`:""}</div>
+ <div><canvas class="pv" id="pv_${o.id}" width="10" height="10"></canvas>
+ <div class="sl"><span>Acercar</span><input type="range" min="1" max="4" step=".05" value="${s.z||1}" data-z="${o.id}"></div>
+ <div class="sl"><span>Mover ↔</span><input type="range" min="0" max="1" step=".01" value="${s.cx!=null?s.cx:.5}" data-cx="${o.id}"></div>
+ <div class="sl"><span>Mover ↕</span><input type="range" min="0" max="1" step=".01" value="${s.cy!=null?s.cy:.5}" data-cy="${o.id}"></div>
+ ${om?"":`<label style="margin-top:6px">Hallazgo del catálogo</label><select data-cat="${o.id}"><option value="">— elegir —</option>${o.cat.map((c,i)=>`<option value="${i}">${esc(c[0])}: ${esc(c[1].slice(0,60))}…</option>`).join("")}</select>
+ ${o.id==="x1"?`<label>Rótulo</label><input type="text" data-sf="${o.id}|tt" value="${esc(s.tt||"")}" placeholder="p. ej. PALADAR CON FLASH">`:""}
+ <label>Título</label><input type="text" data-sf="${o.id}|h4" value="${esc(s.h4||"")}"><label>Hallazgo</label><textarea data-sf="${o.id}|p">${esc(s.p||"")}</textarea>`}
+ </div></div></div>`}
+function bind(){
+ document.querySelectorAll("[data-t]").forEach(el=>el.addEventListener("input",()=>{I.t[el.dataset.t]=el.value;save()}));
+ document.querySelectorAll("[data-rg]").forEach(b=>b.onclick=()=>{const k=b.dataset.rg;delete I.t[k];save();$("t_"+k).value=auto(k);toast("Texto actualizado desde la valoración")});
+ document.querySelectorAll("[data-plan]").forEach(el=>el.onchange=()=>{I.plan[el.dataset.plan]=el.checked;save()});
+ document.querySelectorAll("input[name=eq]").forEach(el=>el.onchange=()=>{I.t.equipo=el.value;delete I.t.coord;save();$("t_coord").value=auto("coord")});
+ document.querySelectorAll("[data-up]").forEach(el=>el.onchange=async()=>{const id=el.dataset.up,f=el.files[0];if(!f)return;const d=await fileToData(f);if(!d)return toast("No pude leer esa imagen");
+  await putF(id,d);IMG[id]=await loadImg(d);I.sl[id]=Object.assign(I.sl[id]||{},{pts:{},z:1,cx:.5,cy:.5});save();
+  const o=[...OM,...IO].find(x=>x.id===id);document.querySelectorAll(`[data-z="${id}"],[data-cx="${id}"],[data-cy="${id}"]`).forEach(r=>r.value=r.dataset.z?1:.5);drawSlot(o);omTable()});
+ ["z","cx","cy"].forEach(a=>document.querySelectorAll(`[data-${a}]`).forEach(el=>el.oninput=()=>{const id=el.dataset[a];I.sl[id]=I.sl[id]||{};I.sl[id][a]=parseFloat(el.value);save();drawSlot([...OM,...IO].find(x=>x.id===id))}));
+ document.querySelectorAll("[data-cat]").forEach(el=>el.onchange=()=>{const o=IO.find(x=>x.id===el.dataset.cat),c=o.cat[el.value];if(!c)return;I.sl[o.id]=I.sl[o.id]||{};I.sl[o.id].h4=c[0];I.sl[o.id].p=c[1];save();
+  document.querySelector(`[data-sf="${o.id}|h4"]`).value=c[0];document.querySelector(`[data-sf="${o.id}|p"]`).value=c[1];el.value=""});
+ document.querySelectorAll("[data-sf]").forEach(el=>el.oninput=()=>{const [id,k]=el.dataset.sf.split("|");I.sl[id]=I.sl[id]||{};I.sl[id][k]=el.value;save()});
+ document.querySelectorAll("[data-undo]").forEach(b=>b.onclick=()=>{const o=OM.find(x=>x.id===b.dataset.undo),s=I.sl[o.id];if(!s||!s.pts)return;const ks=o.pts.map(p=>p[0]).filter(k=>s.pts[k]);if(ks.length)delete s.pts[ks[ks.length-1]];save();drawSlot(o);omTable()});
+ document.querySelectorAll("[data-skip]").forEach(b=>b.onclick=()=>{const o=OM.find(x=>x.id===b.dataset.skip),s=I.sl[o.id];if(!s)return;s.pts=s.pts||{};const nx=o.pts.find(p=>!s.pts[p[0]]);if(nx)s.pts[nx[0]]={x:-1,y:-1};save();drawSlot(o)});
+ document.querySelectorAll("[data-clr]").forEach(b=>b.onclick=()=>{const o=OM.find(x=>x.id===b.dataset.clr);if(I.sl[o.id])I.sl[o.id].pts={};save();drawSlot(o);omTable()});
+ OM.forEach(o=>{$("cv_"+o.id).onclick=e=>{const im=IMG[o.id];if(!im)return;const s=I.sl[o.id]=I.sl[o.id]||{};s.pts=s.pts||{};const nx=o.pts.find(p=>!s.pts[p[0]]);if(!nx)return toast("Ya están todos los puntos");
+  const r=e.target.getBoundingClientRect(),b=cropBox(o,im);const x=(b.sx+(e.clientX-r.left)/r.width*b.w)/im.width,y=(b.sy+(e.clientY-r.top)/r.height*b.h)/im.height;s.pts[nx[0]]={x,y};save();drawSlot(o);omTable()}});
+ $("ffirma").onchange=async()=>{const f=$("ffirma").files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{localStorage.setItem(FKEY,rd.result);$("firmaok").innerHTML='<span class="ok">✓ Firma guardada</span>'}catch(e){toast("La firma es muy pesada; usa un PNG más pequeño")}};rd.readAsDataURL(f)};
+}
+/* Dibujo: lienzo de puntos (foto completa) y vista previa recortada con anotaciones */
+function annotate(ctx,o,im,sx,sy,sc){const s=I.sl[o.id]||{},pts=s.pts||{};const pt=k=>{const p=pts[k];return p&&p.x>=0?{x:(p.x*im.width-sx)*sc,y:(p.y*im.height-sy)*sc}:null};
+ const lw=Math.max(1.5,ctx.canvas.width/260);ctx.lineWidth=lw;ctx.strokeStyle="#f4c430";ctx.setLineDash([lw*3,lw*2]);
+ (o.ln||[]).forEach(([a,b])=>{const A=pt(a),B=pt(b);if(A&&B){ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke()}});ctx.setLineDash([]);
+ if(o.id==="pl"){const t=pt("Tr"),c=pt("C7");if(t&&c){ctx.strokeStyle="rgba(255,255,255,.8)";ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.lineTo(c.x+(t.x-c.x)*1.3,c.y);ctx.stroke()}}
+ const fs=Math.max(10,ctx.canvas.width/24);ctx.font=`bold ${fs}px Arial`;
+ (o.pts||[]).forEach(([k])=>{const p=pt(k);if(!p)return;ctx.fillStyle="#c8572b";ctx.strokeStyle="#fff";ctx.lineWidth=lw;ctx.beginPath();ctx.arc(p.x,p.y,lw*2.4,0,7);ctx.fill();ctx.stroke();
+  ctx.lineWidth=lw*1.6;ctx.strokeStyle="rgba(0,0,0,.6)";ctx.strokeText(k,p.x+lw*3,p.y-lw*3);ctx.fillStyle="#fff";ctx.fillText(k,p.x+lw*3,p.y-lw*3)})}
+function cropBox(o,im){const s=I.sl[o.id]||{},z=s.z||1,ar=o.ar||1.45;let w=im.width,h=w/ar;if(h>im.height){h=im.height;w=h*ar}w/=z;h/=z;
+ const cx=s.cx!=null?s.cx:.5,cy=s.cy!=null?s.cy:.5;return{sx:(im.width-w)*cx,sy:(im.height-h)*cy,w,h}}
+function render2(o,W){const im=IMG[o.id];if(!im)return null;const b=cropBox(o,im);const c=document.createElement("canvas");c.width=W;c.height=Math.round(W*b.h/b.w);
+ const x=c.getContext("2d");x.drawImage(im,b.sx,b.sy,b.w,b.h,0,0,c.width,c.height);if(o.pts)annotate(x,o,im,b.sx,b.sy,c.width/b.w);return c}
+function drawSlot(o){const im=IMG[o.id],cv=$("cv_"+o.id),pv=$("pv_"+o.id);if(!cv)return;
+ if(!im){cv.width=cv.height=pv.width=pv.height=10;cv.style.display=pv.style.display="none";const pr=$("pr_"+o.id);if(pr)pr.textContent="Sube la foto";return}
+ cv.style.display=pv.style.display="block";
+ if(o.pts){const c=render2(o,900);cv.width=c.width;cv.height=c.height;cv.getContext("2d").drawImage(c,0,0);pv.style.display="none";
+  const s=I.sl[o.id]||{},nx=o.pts.find(p=>!(s.pts||{})[p[0]]);$("pr_"+o.id).textContent=nx?`Toca: ${nx[0]} · ${nx[1]}`+(nx[0]==="Ma"?" (o pulsa Omitir)":""):"✓ Puntos completos";
+  const om=$("om_"+o.id);if(om)om.style.display=nx&&nx[0]==="Ma"?"inline-block":"none";return}
+ cv.style.display="none";const c=render2(o,600);pv.width=c.width;pv.height=c.height;pv.getContext("2d").drawImage(c,0,0)}
+function omTable(){const el=$("omt");if(!el)return;const r=omRows(metrics());
+ el.innerHTML=r.length?`<h3>Medidas</h3><table class="mt"><tr><td><b>Parámetro</b></td><td><b>Valor</b></td><td><b>Rango</b></td><td><b>Interpretación (puedes corregirla)</b></td></tr>${r.map(x=>`<tr><td>${esc(x.n)}</td><td class="${x.out?"warn":""}">${esc(x.v)}</td><td>${esc(x.rg)}</td><td><input type="text" data-int="${x.k}" value="${esc(x.it)}"></td></tr>`).join("")}</table>
+ <div class="g" style="margin-top:8px">${OM.map(o=>`<div><label>Título de la foto ${o.n}</label><input type="text" data-oh="${o.id}|h4" value="${esc((I.sl[o.id]||{}).h4||"")}" placeholder="p. ej. Perfil recto con ángulo cervicomentoniano obtuso"><label>Hallazgo</label><textarea data-oh="${o.id}|p" placeholder="Si lo dejas vacío, se escribe con las medidas">${esc((I.sl[o.id]||{}).p||"")}</textarea></div>`).join("")}</div>`:"";
+ el.querySelectorAll("[data-int]").forEach(i=>i.oninput=()=>{I.int[i.dataset.int]=i.value;save()});
+ el.querySelectorAll("[data-oh]").forEach(i=>i.oninput=()=>{const [id,k]=i.dataset.oh.split("|");I.sl[id]=I.sl[id]||{};I.sl[id][k]=i.value;save()})}
+
+/* ---------- Documentos impresos ---------- */
+const firma=()=>{const f=localStorage.getItem(FKEY);return `<div class="sg">${f?`<img src="${f}" alt="">`:""}<b>Evaluadora: ${esc(T("cred")||"Eliana Rivera, SLP, MSc, PhD")}</b><span>${esc(T("cargo")||"Líder Científica · Akunaté®")}</span></div>`};
+const img=(o,W)=>{const c=render2(o,W||900);return c?c.toDataURL("image/jpeg",.88):""};
+const OMFOTO={f:["01 · ROSTRO DE FRENTE · TERCIOS Y SIMETRÍA",["ter","asi"]],p:["02 · ROSTRO DE PERFIL · ÁNGULOS FACIALES",["nl","cx","cm"]],pl:["03 · CUERPO DE PERFIL · EJE CRANEOVERTEBRAL",["ta","cva"]],pf:["04 · CUERPO DE FRENTE · BÁSCULA",["bas","inc"]]};
+function buildIC(){const R=scores(),M=metrics(),rows=omRows(M),nm=v("nombre")||"Miembro Akunaté®",first=nm.split(/\s+/)[0];
+ const td=(k,x)=>x&&String(x).trim()?`<tr><td class="k">${esc(k)}</td><td>${md(x)}</td></tr>`:"";
+ let h=`<div class="hd"><div style="display:flex;align-items:center;gap:3mm"><img src="/assets/logo.png" style="height:12mm"><div><h1>AKUNATÉ® · INFORME CLÍNICO DE LÍNEA BASE</h1><div style="font-size:9pt;color:#3b4a63">Evaluación miofuncional orofacial, tamizajes de sueño y deglución · OrofacialMetrics® 2.0</div></div></div><div class="r">DOCUMENTO PARA EL EQUIPO<br>MÉDICO Y ODONTOLÓGICO TRATANTE</div></div>`;
+ const g=[["Miembro","<b>"+esc(nm)+"</b>"],["Edad",v("edad")&&esc(S.edad)+" años"],["Ciudad",esc(v("ciudad")||"")],["Ocupación",esc(v("ocupacion")||"")],["Remitido por",esc(T("remite"))],["Médico tratante",esc(T("medico"))],["Odontólogo tratante",esc(T("odonto"))],["Entrevista inicial",esc(T("f_ent"))],["Valoración",esc((S.fecha||"")+(S.modalidad?" ("+S.modalidad.toLowerCase()+")":""))],["Evaluadora","Eliana Rivera"]].filter(x=>x[1]);
+ h+=`<h2>1 · Identificación</h2><div class="g">${g.map(([a,b])=>`<div><span>${a}</span>${b}</div>`).join("")}</div>`;
+ if(T("motivo"))h+=`<div class="box"><b>Motivo de consulta:</b> ${md(T("motivo"))}</div>`;
+ if(T("q1")||T("q2"))h+=`<table><tr><th colspan="2">Lo que más le importa a ${esc(first)} · motivación y obstáculos</th></tr>${td("Si esto se resolviera, ¿qué cambiaría en su vida?",T("q1"))}${td("¿Qué ha intentado y qué le cuesta sostener?",T("q2"))}</table>`;
+ const ant=[td("Diagnóstico de sueño",T("dx")),td("Tratamiento médico en curso",T("trat")),td("Otros diagnósticos y manejo",T("otros")),td("Antecedentes quirúrgicos",T("qx")),td("Respiratorio / nariz",T("resp")),td("Odontológicos / ATM",T("odo")),td("Hábitos y medidas previas",T("habp")),td("Antropometría",T("antro"))].join("");
+ h+=`<h2>2 · Antecedentes relevantes</h2>${ant?`<table>${ant}</table>`:""}`;
+ const ps=[["IAH","iah"," /h"],["IAH supino","iahs"," /h"],["ODI","odi"," /h"],["SpO₂ mín.","spmin"," %"],["SpO₂ media","spmed"," %"],["T90","t90"," %"],["Eficiencia","efi"," %"],["TTS","tts"," h"],["N3","n3"," %"],["MOR","mor"," %"],["Ronquido","ronq"," % del sueño"],["IMPP","impp"," /h"]].filter(x=>T(x[1]));
+ if(ps.length){let cells=ps.map(([l,k,u])=>`<td><b>${l}</b> ${esc(T(k))}${u}</td>`);let tr="";for(let i=0;i<cells.length;i+=6)tr+=`<tr>${cells.slice(i,i+6).join("")}</tr>`;
+  h+=`<table><tr><th colspan="6">${esc(T("psg_t")||"Estudio de sueño")}</th></tr>${tr}<tr><td colspan="6" class="small">Datos tomados del estudio aportado por el miembro; su interpretación corresponde al médico tratante.</td></tr></table>`}
+ // Tamizajes
+ const it=(p,n,lab)=>{const a=[];for(let i=0;i<n;i++)if(S[p+i])a.push(lab[i]+" "+parseInt(S[p+i]));return a.join(" · ")};
+ const EP=["Leyendo","TV","Lugar público","Pasajero 1 h","Recostado en la tarde","Conversando","Después de almorzar","Carro detenido en tráfico"],AT=["Inducción","Despertares","Despertar precoz","Duración","Calidad","Bienestar diurno","Funcionamiento diurno","Somnolencia diurna"],SB=["Ronquido fuerte","Cansancio","Apneas observadas","HTA","IMC > 35","Edad > 50","Cuello > 40 cm","Sexo masculino"];
+ let tz="";const cl=b=>b?"hi":"okc";
+ if(R.ep.c)tz+=`<tr><td class="k">Escala de somnolencia de Epworth</td><td>${it("ep",8,EP)}</td><td class="${R.ep.v>10?"hi":"okc"}">${R.ep.v} /24<br>${R.ep.cat[0].toUpperCase()+R.ep.cat.slice(1)}</td><td>0–10 normal · 11–12 leve · 13–15 moderada · 16–24 severa</td></tr>`;
+ if(R.at.c)tz+=`<tr><td class="k">Escala Atenas de insomnio</td><td>${it("at",8,AT)}</td><td class="${cl(R.at.pos)}">${R.at.v} /24</td><td>≥ 6 sugiere insomnio</td></tr>`;
+ if(R.sb.c){const sb=[];for(let i=0;i<8;i++)if(S["sb"+i])sb.push(SB[i]+" "+(parseInt(S["sb"+i])?"Sí":"No"));tz+=`<tr><td class="k">STOP-Bang</td><td>${sb.join(" · ")}</td><td class="${R.sb.v>=5?"hi":"md"}">${R.sb.v} /8</td><td>0–2 bajo · 3–4 intermedio · 5–8 alto</td></tr>`}
+ if(R.ber.any)tz+=`<tr><td class="k">Cuestionario de Berlín</td><td>Cat. 1 (ronquido) ${R.ber.k1?"positiva":"negativa"} · Cat. 2 (somnolencia) ${R.ber.k2?"positiva":"negativa"} · Cat. 3 (HTA/IMC) ${R.ber.k3?"positiva":"negativa"}</td><td class="${cl(R.ber.pos>=2)}">${R.ber.pos>=2?"Alto riesgo":"Bajo riesgo"}<br>(${R.ber.pos} de 3)</td><td>≥ 2 categorías positivas = alto riesgo</td></tr>`;
+ if(R.eat.c){const e=[];for(let i=0;i<10;i++)if(parseInt(S["eat"+i]))e.push("ítem "+(i+1)+": "+parseInt(S["eat"+i]));tz+=`<tr><td class="k">EAT-10 (deglución)</td><td>${e.join(" · ")||"Todos los ítems en 0"}</td><td class="${cl(R.eat.pos)}">${R.eat.v} /40<br>${R.eat.pos?"Con riesgo":"Sin riesgo"}</td><td>≥ 3 = riesgo de alteración de la deglución</td></tr>`}
+ if(tz)h+=`<h2 class="pb">3 · Tamizajes aplicados</h2><table><tr><th>Instrumento</th><th>Respuestas</th><th style="width:15%">Resultado</th><th style="width:20%">Referencia</th></tr>${tz}</table>${T("nota_tam")?`<p class="small">${md(T("nota_tam"))}</p>`:""}`;
+ const mb=[td("Respiración",T("m_resp")),td("Lengua",T("m_len")),td("Masticación",T("m_mas")),td("Deglución",T("m_deg")),td("Hábitos parafuncionales",T("m_hab")),td("ATM",T("m_atm")),td("Postura y OrofacialMetrics® 2.0",T("m_pos"))].join("");
+ if(mb)h+=`<h2>4 · Evaluación miofuncional orofacial (protocolo MBGR${S.modalidad?", modalidad "+esc(S.modalidad.toLowerCase()):""})</h2><table>${mb}</table>`;
+ // Fotos OM
+ const of=OM.filter(o=>IMG[o.id]);
+ if(of.length){h+=`<h2 class="pb">5 · Registro fotográfico y mapeo biomecánico (OrofacialMetrics® 2.0)</h2><div class="fg">`;
+  of.forEach(o=>{const s=I.sl[o.id]||{},[tt,ks]=OMFOTO[o.id];const rr=rows.filter(x=>ks.includes(x.k));
+   const h4=s.h4||(rr.find(x=>x.out)||rr[0]||{}).it||"";const p=s.p||rr.map(x=>x.it+" ("+x.n.split(" (")[0].toLowerCase()+" "+x.v+"; esperado "+x.rg+")").join(". ")+(rr.length?".":"");
+   h+=`<div class="fc"><img src="${img(o)}"><div class="t">${tt}</div><h4>${esc(h4)}</h4><p><b>Hallazgo:</b> ${md(p)}</p></div>`});
+  h+=`</div><p class="small">Mediciones angulares sobre fotografías estandarizadas tomadas en casa.</p>`}
+ const io=IO.filter(o=>IMG[o.id]);
+ if(io.length){h+=`<h2 class="pb">5b · Registro intraoral y funcional</h2><div class="ig">`;
+  io.forEach((o,i)=>{const s=I.sl[o.id]||{};const reg=/^Elevación/.test(s.h4||"")&&/registro|línea base/i.test(s.p||"");
+   h+=`<div class="fc"><img src="${img(o,700)}"><div class="t">${String(i+1).padStart(2,"0")} · ${esc(o.id==="x1"?(s.tt||"REGISTRO"):o.t)}</div><h4>${esc(s.h4||"")}</h4>${s.p?`<p><b>${reg?"Registro":"Hallazgo"}:</b> ${md(s.p)}</p>`:""}</div>`});h+=`</div>`}
+ h+=`<h2 class="pb">6 · Síntesis</h2><div class="box">${md(T("sint"))}</div>`;
+ const pj=T("pj")||v("personaje");if(pj)h+=`<div class="ruta"><img src="/assets/personajes/${PJIMG[pj]||"dormilon.png"}"><div><b>Perfil Akunaté®: ${esc(pj)}</b>${T("sen")?" (autotest: "+esc(T("sen"))+" señales)":""} → meta <b>Capijama</b>: dormir profundo y despertar con energía.</div><img class="c" src="/assets/personajes/capijama.png"></div>`;
+ const pl=PLAN.filter(([k])=>I.plan[k]!==false&&(I.plan[k]||["nasal","oro","nucleo","sueno"].includes(k))).map(x=>x[1]).concat((T("plan_x")||"").split("\n").filter(x=>x.trim()));
+ h+=`<h2>7 · Plan Akunaté® (12 semanas, primera medición de cambio en la semana 6)</h2><ul>${pl.map(x=>`<li>${md(x)}</li>`).join("")}</ul>`;
+ const ind=[];if(R.ep.c)ind.push(["Epworth (/24)",R.ep.v+" ("+R.ep.cat+")"]);if(R.at.c)ind.push(["Atenas (/24)",R.at.v]);if(R.ber.any)ind.push(["Berlín (categorías +)",R.ber.pos+" / 3"]);if(R.eat.c)ind.push(["EAT-10 (/40)",R.eat.v+(R.eat.pos?" (con riesgo)":"")]);
+ (T("ind_extra")||"").split("\n").forEach(l=>{const [a,b]=l.split("|");if(a&&a.trim()&&b&&b.trim())ind.push([a.trim(),b.trim()])});
+ if(v("mast_tipo"))ind.push(["Masticación",S.mast_tipo]);rows.filter(x=>x.out).forEach(x=>ind.push([x.n.split(" (")[0],x.v]));if(v("ftp"))ind.push(["Friedman (FTP)","Grado "+S.ftp]);
+ h+=`<h2>8 · Indicadores de seguimiento</h2><table><tr><th>Indicador</th><th>Línea base</th><th>Semana 6</th><th>Semana 12</th></tr>${ind.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td><td></td><td></td></tr>`).join("")}</table>`;
+ h+=`<h2>9 · Coordinación con el equipo tratante</h2><ul>${(T("coord")||"").split("\n").filter(x=>x.trim()).map(x=>`<li>${md(x)}</li>`).join("")}</ul>`;
+ h+=`<p class="small" style="font-size:6.6pt;margin:1mm 0"><b>Abreviaturas:</b> AOS apnea obstructiva del sueño · IAH índice de apnea-hipopnea · ODI índice de desaturación · T90 tiempo con SpO₂ &lt; 90 % · TTS tiempo total de sueño · IMPP índice de movimientos periódicos de piernas · CVA ángulo craneovertebral · FTP Friedman Tongue Position · MBGR protocolo de evaluación miofuncional orofacial (Marchesan, Berretin-Felix, Genaro, Rehder).</p>`;
+ h+=`<div class="ft"><div>Programa Akunaté® · Biomecánica del Descanso y Rendimiento<br>Documento confidencial. Tratamiento de datos conforme a la Ley 1581 de 2012. Akunaté® es un programa no clínico de entrenamiento: no emite diagnósticos médicos.</div>${firma()}</div>`;
+ return h}
+function buildOM(){const rows=omRows(metrics()),nm=v("nombre")||"Miembro Akunaté®";
+ let h=`<div class="hd"><div><div style="display:flex;align-items:center;gap:3mm"><img src="/assets/logo.png" style="height:11mm"><h1>AKUNATÉ® · OROFACIALMETRICS® 2.0<br>FOTOGRAMETRÍA OROFACIAL &amp; BIOMECÁNICA INTEGRAL</h1></div>
+ <div class="sub">Miembro: <b>${esc(nm)}</b>${v("edad")?" ("+esc(S.edad)+")":""} &nbsp;|&nbsp; Fecha de registro: ${esc(S.fecha||"")} &nbsp;|&nbsp; Modalidad: valoración ${esc((S.modalidad||"teleasistida").toLowerCase())}</div></div><div class="r">MODELO BIOMECÁNICO MBGR &amp;<br>CADENAS POSTURALES</div></div>`;
+ h+=`<div class="ph">${OM.map(o=>`<div><b>${esc(o.cap.replace(/^/,o.n.split(".")[0]+". "))}</b>${IMG[o.id]?`<img src="${img(o)}">`:""}</div>`).join("")}</div>`;
+ h+=`<table><tr><th style="width:24%">Parámetro biomecánico</th><th style="width:11%">Valor medido</th><th style="width:15%">Rango de referencia</th><th>Interpretación clínica (Akunaté® / MBGR)</th></tr>${rows.map(x=>`<tr><td>${esc(x.n)}</td><td>${esc(x.v)}</td><td>${esc(x.rg)}</td><td>${esc(x.it)}</td></tr>`).join("")}</table>`;
+ h+=`<div class="nt"><b>Puntos:</b> G glabela · Sn subnasal · Me mentón · Ex canto externo · Ch comisura labial · Cm columela · Ls labio superior · Pg pogonion blando · C punto cervical · Cu contorno cervical · Tr trago · C7 apófisis espinosa de C7 · Ac acromion (D derecho, I izquierdo) · Ma maléolo. <b>Nota metodológica:</b> mediciones angulares y proporcionales sobre fotografías estandarizadas tomadas en casa; las longitudes en milímetros requieren calibrador. Registro de línea base para comparar en las semanas 6 y 12. Este documento no constituye un diagnóstico médico; acompaña el tratamiento indicado por sus médicos y odontólogos tratantes.</div>`;
+ h+=`<div class="ft"><div>Programa Akunaté® · Biomecánica del Descanso y Rendimiento<br><span style="font-size:7pt">Documento confidencial generado con fotogrametría computarizada. Tratamiento de datos conforme a la Ley 1581 de 2012.</span></div>${firma()}</div>`;
+ return h}
+function doPrint(kind){const p=$("print");p.className=kind==="om"?"om":"";p.innerHTML=kind==="om"?buildOM():buildIC();
+ $("pg").textContent=kind==="om"?"@page{size:letter landscape;margin:9mm 12mm}":"@page{size:letter;margin:12mm 14mm 14mm}";
+ const t=document.title,nm=(v("nombre")||"miembro").replace(/\s+/g,"-");document.title=(kind==="om"?"OrofacialMetrics-":"Informe-clinico-")+nm;
+ const imgs=[...p.querySelectorAll("img")];Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>{window.print();setTimeout(()=>document.title=t,1000)})}
+$("pIC").onclick=()=>doPrint("ic");$("pOM").onclick=()=>doPrint("om");
+$("exp").onclick=()=>{const b=new Blob([JSON.stringify({valoracion:S,informe:I},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="informe-"+(v("nombre")||"miembro").replace(/\s+/g,"-")+".json";a.click()};
+$("fimp").onchange=()=>{const f=$("fimp").files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const j=JSON.parse(rd.result);if(j.valoracion){S=j.valoracion;localStorage.setItem(VKEY,JSON.stringify(S))}if(j.informe){I=j.informe;I.t=I.t||{};I.sl=I.sl||{};I.int=I.int||{};I.plan=I.plan||{};save()}render();toast("Copia importada")}catch(e){toast("Ese archivo no es una copia válida")}};rd.readAsText(f)};
+$("nuevo").onclick=async()=>{if(!confirm("¿Empezar un informe nuevo? Se borran los textos y las fotos de este informe (la valoración y tu firma se quedan)."))return;localStorage.removeItem(IKEY);I={t:{},sl:{},int:{},plan:{}};if(v("nombre"))I.nombre=v("nombre");save();await delAll();for(const k in IMG)delete IMG[k];render()};
+(async()=>{try{await idb();const all=await allF();for(const k in all)IMG[k]=await loadImg(all[k])}catch(e){toast("Este navegador no permite guardar fotos; súbelas de nuevo si recargas")}render()})();
+</script>
+</body></html>
