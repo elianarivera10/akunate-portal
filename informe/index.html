@@ -199,8 +199,11 @@ function omRows(M){const R=[];const add=(k,n,v,rg,it,out)=>{if(v!=null)R.push({k
 
 /* ---------- Borradores automáticos a partir de la valoración ---------- */
 const v=k=>S[k]&&String(S[k]).trim();
-const join=a=>a.filter(Boolean).join(". ")+(a.filter(Boolean).length?".":"");
+const join=a=>{const b=a.filter(Boolean).map(x=>{x=String(x).trim().replace(/\.$/,"");return x.charAt(0).toUpperCase()+x.slice(1)});return b.join(". ")+(b.length?".":"")};
 function hab(){const L=["Respiración por la boca","Apretar los dientes de día","Rechinar de noche (bruxismo)","Morderse uñas","Morder labios / mejillas","Morder objetos (lápiz, gafas)","Masticar chicle a diario","Chupo / succión digital en la infancia","Dormir boca arriba","Pantallas antes de dormir","Cafeína después de las 2 p. m.","Alcohol en la noche","Cigarrillo / vapeo","Comer tarde (menos de 2 h antes de dormir)","Siestas largas","Postura de cabeza adelantada"];return L.filter((x,i)=>S["hab"+i])}
+// Anamnesis Triage TMO de /valoracion/ (sección 3b)
+const TMO={ms:["Ninguno","Dolor","Incomodidad","Cansancio","Ruidos","Dificultades con la prótesis"],tr:["Ninguna","Dolor al pasar el alimento","Ruidos al pasar el alimento","Incomodidad al pasar el alimento","Carraspera y/o tos después del tragado","Necesidad de pasar varias veces el alimento o la saliva","Percepción de dificultad con algunos alimentos más que otros","Atoro con saliva y/o agua","Atoro con sólidos"],pf:["Onicofagia actual o superada","Morder objetos actual o superada","Signos de apretamiento dentario diurno o nocturno","Morder la mucosa oral masticando o hablando","Morder la mucosa oral como parafunción"],bx:["Bruxismo diagnosticado no tratado","Bruxismo diagnosticado en tratamiento","Bruxismo superado"]};
+const tmoL=p=>TMO[p].filter((c,i)=>S["tmo_"+p+i]).map(x=>x.toLowerCase());
 function auto(k){const R=scores(),M=metrics(),nm=(v("nombre")||"").split(/\s+/)[0]||"el miembro";
  switch(k){
  case "motivo":return v("motivo")||"";
@@ -213,9 +216,9 @@ function auto(k){const R=scores(),M=metrics(),nm=(v("nombre")||"").split(/\s+/)[
  case "antro":return join([v("cuello")&&"Perímetro cervical: "+S.cuello+" cm",R.imc&&"IMC "+f1(R.imc),v("pa")&&"Presión arterial "+S.pa+" mmHg",v("sat")&&"SpO₂ "+S.sat+" %"]);
  case "m_resp":return join([v("resp_modo")&&"Modo "+S.resp_modo.toLowerCase(),v("sellado")&&"sellado labial en reposo: "+S.sellado.toLowerCase(),v("lengua_reposo")&&"lengua en reposo "+S.lengua_reposo.toLowerCase(),v("narinas")&&"narinas: "+S.narinas.toLowerCase(),v("ronquido")]);
  case "m_len":return join([v("px_lengua")&&"Movilidad "+S.px_lengua.toLowerCase(),v("frenillo")&&"frenillo lingual "+S.frenillo.toLowerCase(),v("lengua")&&"aspecto "+S.lengua.toLowerCase(),v("paladar")&&"paladar "+S.paladar.toLowerCase(),v("ftp")&&"**Friedman grado "+S.ftp+"**"]);
- case "m_mas":return join([v("mast_tipo")&&"**"+S.mast_tipo+"**",v("mast_corte")&&"corte con "+S.mast_corte.toLowerCase(),v("mast_labios")&&"labios "+S.mast_labios.toLowerCase(),v("mast_ritmo")&&"ritmo "+S.mast_ritmo.toLowerCase(),v("px_mejillas")&&"mejillas: "+S.px_mejillas.toLowerCase()]);
- case "m_deg":return join([v("deg_lengua")&&"Lengua "+S.deg_lengua.toLowerCase(),v("deg_perioral")&&"contracción perioral "+S.deg_perioral.toLowerCase(),v("deg_cabeza")&&"movimiento de cabeza "+S.deg_cabeza.toLowerCase(),S.deg_residuo==="Sí"&&"residuos después de tragar",S.deg_tos==="Sí"&&"tos o carraspeo al tragar",R.eat.c&&"EAT-10: "+R.eat.v+"/40"]);
- case "m_hab":return hab().join(", ")||"";
+ case "m_mas":return join([tmoL("ms").length&&"Refiere durante la masticación: "+tmoL("ms").join(", "),v("tmo_ms_otros"),v("tmo_satis")&&"satisfacción con su masticación: "+S.tmo_satis.toLowerCase(),v("tmo_vel")&&"velocidad masticatoria referida: "+S.tmo_vel.toLowerCase(),v("mast_tipo")&&"**"+S.mast_tipo+"**",v("mast_corte")&&"corte con "+S.mast_corte.toLowerCase(),v("mast_labios")&&"labios "+S.mast_labios.toLowerCase(),v("mast_ritmo")&&"ritmo "+S.mast_ritmo.toLowerCase(),v("px_mejillas")&&"mejillas: "+S.px_mejillas.toLowerCase()]);
+ case "m_deg":return join([S.tmo_liq&&(S.tmo_liq==="Sí"?"Necesita tomar líquido con las comidas":"No necesita tomar líquido con las comidas")+(v("tmo_liq_exp")?" ("+S.tmo_liq_exp.trim()+")":""),tmoL("tr").length&&"Refiere al tragar: "+tmoL("tr").join(", "),v("tmo_tr_otros"),v("deg_lengua")&&"Lengua "+S.deg_lengua.toLowerCase(),v("deg_perioral")&&"contracción perioral "+S.deg_perioral.toLowerCase(),v("deg_cabeza")&&"movimiento de cabeza "+S.deg_cabeza.toLowerCase(),S.deg_residuo==="Sí"&&"residuos después de tragar",S.deg_tos==="Sí"&&"tos o carraspeo al tragar",R.eat.c&&"EAT-10: "+R.eat.v+"/40"]);
+ case "m_hab":return join([S.tmo_par==="No"&&"Sin parafunciones referidas",tmoL("pf").length&&"Parafunciones: "+tmoL("pf").join(", "),v("tmo_pf_otros"),tmoL("bx").length&&tmoL("bx").join(", "),hab().length&&"Hábitos: "+hab().join(", ").toLowerCase()]);
  case "m_atm":return "";
  case "m_pos":{const r=omRows(M);return r.length?r.map(x=>(x.out?"**":"")+x.n.split(" (")[0]+" "+x.v+(x.out?"**":"")).join(" · ")+". Ver reporte OrofacialMetrics® 2.0 adjunto.":""}
  case "nota_tam":return "";
