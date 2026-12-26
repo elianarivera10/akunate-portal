@@ -180,10 +180,16 @@ function buildPrint(){const R=calc();const v=k=>S[k]&&String(S[k]).trim();
 $("imp").onclick=()=>{buildPrint();const t=document.title;document.title="Valoracion-"+(S.nombre||"miembro").trim().replace(/\s+/g,"-")+"-"+(S.fecha||"");window.print();setTimeout(()=>document.title=t,1000)};
 window.addEventListener("beforeprint",buildPrint);
 if(MIEMBRO){document.title="Akunaté® · Antes de tu valoración";document.querySelector("h1").textContent="Antes de tu valoración";
- document.querySelector(".wrap>p.hint").innerHTML="Llénalo con calma (unos 15 minutos). Se guarda solo en tu teléfono mientras escribes. Al final pulsa <b>Enviar a Eliana</b> y se abre WhatsApp con tus respuestas.";
+ document.querySelector(".wrap>p.hint").innerHTML="Son 10 secciones cortas; llénalas todas con calma (unos 15 minutos). Se guarda solo en tu teléfono mientras escribes. Al final pulsa <b>Enviar a Eliana</b> y se abre WhatsApp con tus respuestas.";
  document.querySelector("#out").closest(".card").style.display="none";
- document.querySelector(".bar").innerHTML='<button id="env">Enviar a Eliana</button>';
- $("env").onclick=()=>{const j=JSON.stringify(S),b=btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+ document.querySelector(".bar").innerHTML='<span id="prog" style="align-self:center;font-size:13px"></span><button id="env">Enviar a Eliana</button>';
+ const cards=()=>[...document.querySelectorAll(".wrap .card")].filter(c=>c.querySelector("h2")&&c.querySelector("[data-k]")&&c.style.display!=="none");
+ const faltan=()=>cards().filter(c=>![...c.querySelectorAll("[data-k]")].some(e=>{const x=S[e.dataset.k];return x===true||(typeof x==="string"&&x.trim()!=="")}));
+ const prog=()=>{const t=cards().length,f=faltan().length;$("prog").textContent=f?`Llevas ${t-f} de ${t} secciones`:`¡Listo! ${t} de ${t} secciones`};
+ document.addEventListener("input",prog);document.addEventListener("change",prog);setTimeout(prog,0);
+ $("env").onclick=()=>{const fl=faltan();
+  if(fl.length&&!confirm("Todavía te faltan "+fl.length+" secciones:\n\n• "+fl.map(c=>c.querySelector("h2").textContent.replace(/^[0-9b]+ · /,"")).join("\n• ")+"\n\nEliana las necesita para tu informe. Pulsa Cancelar para completarlas, o Aceptar para enviar así.")){fl[0].scrollIntoView({behavior:"smooth"});return}
+  const j=JSON.stringify(S),b=btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
   const msg="Hola Eliana, ya llené el cuestionario antes de mi valoración"+(S.nombre?" ("+S.nombre+")":"")+": https://portal.akunate.com/valoracion/#d="+b;
   location.href="https://wa.me/573236209696?text="+encodeURIComponent(msg)}}
 render();
