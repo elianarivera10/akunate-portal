@@ -131,7 +131,7 @@ const PJS={dormilon:{n:"Dormilón",img:"/assets/personajes/dormilon.png",t:"Yo t
  suzzzita:{n:"Suzzzita",img:"/assets/personajes/suzzzita1.png",t:"El cansancio me robaba la claridad y la concentración."}};
 let PJ=PJS.dormilon;
 const PJ_COD={GA:"agripino"}; // código del miembro (?m=) → personaje del autotest
-try{const u=new URLSearchParams(location.search);const m=(u.get("m")||localStorage.getItem("aku-miembro")||"").toUpperCase();const q=(u.get("p")||PJ_COD[m]||"").toLowerCase();if(PJS[q])localStorage.setItem("aku-personaje",q);const g=localStorage.getItem("aku-personaje");if(PJS[g])PJ=PJS[g];}catch(e){}
+try{const u=new URLSearchParams(location.search);const m=(u.get("m")||localStorage.getItem("aku-miembro")||"").toUpperCase();const q=(u.get("p")||PJ_COD[m]||"").toLowerCase();if(PJS[q])localStorage.setItem("aku-personaje",q);else if(u.get("m"))localStorage.removeItem("aku-personaje");const g=localStorage.getItem("aku-personaje");if(PJS[g])PJ=PJS[g];}catch(e){}
 STEPS.find(x=>x.id==="globo").extra='<figure class="card" style="margin:0"><img src="/assets/postura/buena-postura.jpg" alt="Listado para la buena postura: cabeza derecha como jalada por un globo, labios cerrados, mentón paralelo al piso, cuello alineado, hombros relajados, espalda recta" style="width:100%;height:auto;border-radius:12px" loading="lazy"><figcaption class="small muted" style="margin-top:6px">Tu chequeo de postura: revísalo frente al computador y en las comidas.</figcaption></figure>';
 
 
@@ -139,8 +139,14 @@ const EPWORTH = [];
 
 const todayKey = new Date().toISOString().slice(0,10);
 let state = { screen:"home", done:{}, check:{}, ep:{}, energia:null, boca:null, ronquido:null, nota:"" };
-try{ const s = JSON.parse(localStorage.getItem("aku-s1")||"null"); if(s){ state = Object.assign(state,s); if(s.day!==todayKey) state.done={}; } }catch(e){}
-function save(){ try{ localStorage.setItem("aku-s1", JSON.stringify(Object.assign({},state,{day:todayKey}))); }catch(e){} }
+// Cada código de miembro (?m=) guarda su propio avance: el registro de una persona no se muestra a otra en el mismo navegador.
+const codMiembro=(()=>{try{return((new URLSearchParams(location.search).get("m"))||localStorage.getItem("aku-miembro")||"").toUpperCase()}catch(e){return""}})();
+const SKEY=codMiembro?"aku-s1-"+codMiembro:"aku-s1";
+try{ let s = JSON.parse(localStorage.getItem(SKEY)||"null");
+  if(!s&&codMiembro){ const v=JSON.parse(localStorage.getItem("aku-s1")||"null"); if(v&&(!v.m||v.m===codMiembro)){ s=v; v.m=codMiembro; localStorage.setItem("aku-s1",JSON.stringify(v)); } } // avance guardado antes de este cambio
+  if(s){ state = Object.assign(state,s); if(s.day!==todayKey) state.done={}; } }catch(e){}
+state.screen="home"; // siempre abre en el inicio de la semana; lo marcado hoy se conserva
+function save(){ try{ localStorage.setItem(SKEY, JSON.stringify(Object.assign({},state,{day:todayKey,m:codMiembro}))); }catch(e){} }
 
 const app = document.getElementById("app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
