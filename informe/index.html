@@ -204,7 +204,9 @@ function hab(){const L=["Respiración por la boca","Apretar los dientes de día"
 // Anamnesis Triage TMO de /valoracion/ (sección 3b)
 const TMO={ms:["Ninguno","Dolor","Incomodidad","Cansancio","Ruidos","Dificultades con la prótesis"],tr:["Ninguna","Dolor al pasar el alimento","Ruidos al pasar el alimento","Incomodidad al pasar el alimento","Carraspera y/o tos después del tragado","Necesidad de pasar varias veces el alimento o la saliva","Percepción de dificultad con algunos alimentos más que otros","Atoro con saliva y/o agua","Atoro con sólidos"],pf:["Onicofagia","Morder objetos","Signos de apretamiento dentario diurno o nocturno","Morder la mucosa oral masticando o hablando","Morder la mucosa oral como parafunción","Mordedura de cutículas o piel periungual (dermatofagia)"],bx:["Bruxismo diagnosticado no tratado","Bruxismo diagnosticado en tratamiento","Bruxismo superado"]};
 const tmoL=p=>TMO[p].map((c,i)=>S["tmo_"+p+i]?c.toLowerCase()+({"Ahora":" (actual)","Antes, ya no":" (superada)"}[S["tmo_"+p+i+"_t"]]||""):null).filter(Boolean);
-function auto(k){const R=scores(),M=metrics(),nm=(v("nombre")||"").split(/\s+/)[0]||"el miembro";
+// Primer nombre, saltando títulos como Dr., Dra., Sr., Sra.
+const pnom=n=>String(n||"").trim().split(/\s+/).find(w=>!/^(dra?|sra?|lic|ing)\.?$/i.test(w))||"";
+function auto(k){const R=scores(),M=metrics(),nm=pnom(v("nombre"))||"el miembro";
  switch(k){
  case "motivo":return v("motivo")||"";
  case "q1":return v("q_cambio")||"";case "q2":return v("q_intento")||"";
@@ -316,7 +318,7 @@ function omTable(){const el=$("omt");if(!el)return;const r=omRows(metrics());
 const firma=()=>{const f=localStorage.getItem(FKEY);return `<div class="sg">${f?`<img src="${f}" alt="">`:""}<b>Evaluadora: ${esc(T("cred")||"Eliana Rivera, SLP, MSc, PhD")}</b><span>${esc(T("cargo")||"Líder Científica · Akunaté®")}</span></div>`};
 const img=(o,W)=>{const c=render2(o,W||900);return c?c.toDataURL("image/jpeg",.88):""};
 const OMFOTO={f:["01 · ROSTRO DE FRENTE · TERCIOS Y SIMETRÍA",["ter","asi"]],p:["02 · ROSTRO DE PERFIL · ÁNGULOS FACIALES",["nl","cx","cm"]],pl:["03 · CUERPO DE PERFIL · EJE CRANEOVERTEBRAL",["ta","cva"]],pf:["04 · CUERPO DE FRENTE · BÁSCULA",["bas","inc"]]};
-function buildIC(){const R=scores(),M=metrics(),rows=omRows(M),nm=v("nombre")||"Miembro Akunaté®",first=nm.split(/\s+/)[0];
+function buildIC(){const R=scores(),M=metrics(),rows=omRows(M),nm=v("nombre")||"Miembro Akunaté®",first=pnom(nm)||nm;
  const td=(k,x)=>x&&String(x).trim()?`<tr><td class="k">${esc(k)}</td><td>${md(x)}</td></tr>`:"";
  let h=`<div class="hd"><div style="display:flex;align-items:center;gap:3mm"><img src="/assets/logo.png" style="height:12mm"><div><h1>AKUNATÉ® · INFORME CLÍNICO DE LÍNEA BASE</h1><div style="font-size:9pt;color:#3b4a63">Evaluación miofuncional orofacial, tamizajes de sueño y deglución · OrofacialMetrics® 2.0</div></div></div><div class="r">DOCUMENTO PARA EL EQUIPO<br>MÉDICO Y ODONTOLÓGICO TRATANTE</div></div>`;
  const g=[["Miembro","<b>"+esc(nm)+"</b>"],["Edad",v("edad")&&esc(S.edad)+" años"],["Ciudad",esc(v("ciudad")||"")],["Ocupación",esc(v("ocupacion")||"")],["Remitido por",esc(T("remite"))],["Médico tratante",esc(T("medico"))],["Odontólogo tratante",esc(T("odonto"))],["Entrevista inicial",esc(T("f_ent"))],["Valoración",esc((S.fecha||"")+(S.modalidad?" ("+S.modalidad.toLowerCase()+")":""))],["Evaluadora","Eliana Rivera"]].filter(x=>x[1]);

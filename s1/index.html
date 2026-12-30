@@ -130,7 +130,7 @@ const PJS={dormilon:{n:"Dormilón",img:"/assets/personajes/dormilon.png",t:"Yo t
  conzzzilio:{n:"Conzzzilio",img:"/assets/personajes/conzzzilio.png",t:"Yo andaba agotado y sin paciencia todo el día."},
  suzzzita:{n:"Suzzzita",img:"/assets/personajes/suzzzita1.png",t:"El cansancio me robaba la claridad y la concentración."}};
 let PJ=PJS.dormilon;
-const PJ_COD={GA:"agripino"}; // código del miembro (?m=) → personaje del autotest
+const PJ_COD={GA:"agripino",LM:"agripino"}; // código del miembro (?m=) → personaje del autotest
 try{const u=new URLSearchParams(location.search);const m=(u.get("m")||localStorage.getItem("aku-miembro")||"").toUpperCase();const q=(u.get("p")||PJ_COD[m]||"").toLowerCase();if(PJS[q])localStorage.setItem("aku-personaje",q);else if(u.get("m"))localStorage.removeItem("aku-personaje");const g=localStorage.getItem("aku-personaje");if(PJS[g])PJ=PJS[g];}catch(e){}
 STEPS.find(x=>x.id==="globo").extra='<figure class="card" style="margin:0"><img src="/assets/postura/buena-postura.jpg" alt="Listado para la buena postura: cabeza derecha como jalada por un globo, labios cerrados, mentón paralelo al piso, cuello alineado, hombros relajados, espalda recta" style="width:100%;height:auto;border-radius:12px" loading="lazy"><figcaption class="small muted" style="margin-top:6px">Tu chequeo de postura: revísalo frente al computador y en las comidas.</figcaption></figure>';
 
