@@ -89,11 +89,15 @@ const SEC=[
 ];
 let S={};try{S=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){S={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// Una valoración "tiene datos" si hay respuestas además de la fecha.
+const conDatos=o=>Object.keys(o).some(k=>k!=="fecha"&&o[k]!==""&&o[k]!==false&&o[k]!=null);
+const archivar=o=>{const n=String(o.nombre||"").trim().toLowerCase().replace(/\s+/g,"-")||"sin-nombre";try{localStorage.setItem("aku-valoracion-anterior-"+n+"-"+Date.now(),JSON.stringify(o))}catch(e){}};
 // Precarga desde el enlace (#d=...): los datos viajan solo en el enlace, nunca al servidor ni al repositorio.
 (function(){const m=location.hash.match(/^#d=(.+)$/);if(!m)return;try{const b=atob(m[1].replace(/-/g,"+").replace(/_/g,"/"));const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));
  // Si la valoración abierta es de otra persona, se guarda aparte y se empieza una nueva: nunca se mezclan dos miembros.
  const nm=x=>String(x||"").trim().toLowerCase();
- if(nm(j.nombre)&&nm(S.nombre)&&nm(j.nombre)!==nm(S.nombre)){try{localStorage.setItem("aku-valoracion-anterior-"+nm(S.nombre).replace(/\s+/g,"-"),JSON.stringify(S))}catch(e){}S={};window.__nuevaDe=j.nombre}
+ // También si la abierta tiene respuestas pero el nombre quedó vacío: se guarda como "sin-nombre".
+ if(nm(j.nombre)&&nm(j.nombre)!==nm(S.nombre)&&(nm(S.nombre)||conDatos(S))){archivar(S);S={};window.__nuevaDe=j.nombre}
  for(const k in j)if(S[k]==null||S[k]==="")S[k]=j[k];save()}catch(e){}history.replaceState(null,"",location.pathname+location.search)})();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function field([k,l,t]){if(Array.isArray(t))return `<div><label for="${k}">${l}</label><select id="${k}" data-k="${k}">${t.map(o=>`<option>${esc(o)}</option>`).join("")}</select></div>`;
@@ -117,6 +121,13 @@ function render(){let h="";
   if(el.type==="checkbox")el.checked=!!S[k];else if(S[k]!=null)el.value=S[k];
   el.addEventListener(el.tagName==="SELECT"||el.type==="checkbox"?"change":"input",()=>{S[k]=el.type==="checkbox"?el.checked:el.value;save();calc()})});
  if(!S.fecha){S.fecha=new Date().toISOString().slice(0,10);if($("fecha"))$("fecha").value=S.fecha;save()}
+ // Cambiar el nombre a mano sobre una valoración con respuestas: preguntar si es otra persona, para no mezclar dos miembros.
+ const nf=$("nombre");if(nf&&!MIEMBRO){let antes=S.nombre||"";nf.addEventListener("focus",()=>{antes=S.nombre||""});
+  nf.addEventListener("change",()=>{const a=antes.trim(),n=nf.value.trim();if(!a||!n||a.toLowerCase()===n.toLowerCase())return;
+   const otros=Object.assign({},S,{nombre:a});delete otros.fecha;if(!conDatos(Object.assign(otros,{nombre:""})))return;
+   if(confirm("Esta valoración tiene respuestas de "+a+".\n\n¿"+n+" es otra persona?\n\nAceptar: guardo la de "+a+" aparte y empiezo una nueva para "+n+".\nCancelar: solo corrijo el nombre.")){
+    archivar(Object.assign({},S,{nombre:a}));S={nombre:n,fecha:new Date().toISOString().slice(0,10)};save();render();toast("Valoración nueva de "+n+" (la de "+a+" quedó guardada aparte)")}
+   antes=n})}
  calc()}
 const num=v=>{const n=parseFloat(String(v||"").replace(",","."));return isNaN(n)?null:n};
 function qsum(p,n){let t=0,c=0;for(let i=0;i<n;i++){const v=S[p+i];if(v){t+=parseInt(v);c++}}return{t,c}}
