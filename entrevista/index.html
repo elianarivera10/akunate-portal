@@ -367,7 +367,7 @@ function histShow() {
   h.forEach(x => { const b = document.createElement("button"); b.type = "button";
     b.textContent = (x.fecha || "") + " · " + (x.nombre || "Sin nombre") + (x.etapa ? " · " + x.etapa : "") + (x.id === S.id ? " (abierta)" : "");
     b.onclick = () => { if (x.id === S.id) return; if (!confirm("¿Abrir esta entrevista? La actual ya quedó guardada en este dispositivo.")) return;
-      histPut(); localStorage.setItem(KEY, JSON.stringify(x)); location.reload(); };
+      histPut(); localStorage.setItem(KEY, JSON.stringify(x)); recargarSinGuardar(); };
     box.appendChild(b); });
 }
 histShow();
@@ -384,8 +384,11 @@ $("save").onclick = async () => {
 };
 $("copy").onclick = async () => { $("out").value = build(); try { await navigator.clipboard.writeText($("out").value); toast("Copiado. Pégalo en Notion"); } catch (e) { $("out").select(); document.execCommand("copy"); toast("Copiado"); } };
 $("dl").onclick = () => { $("out").value = build(); const b = new Blob([$("out").value], { type: "text/markdown;charset=utf-8" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "Akunate-entrevista-" + (S.nombre || "prospecto").trim().replace(/\s+/g, "-") + "-" + (S.fecha || "") + ".md"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
-$("nueva").onclick = () => { if (!confirm("¿Empezar una entrevista nueva? La actual queda guardada en este dispositivo.")) return; histPut(); localStorage.removeItem(KEY); location.reload(); };
-window.addEventListener("beforeunload", save);
+$("nueva").onclick = () => { if (!confirm("¿Empezar una entrevista nueva? La actual queda guardada en este dispositivo.")) return; histPut(); localStorage.removeItem(KEY); recargarSinGuardar(); };
+// Al cambiar de entrevista no se vuelve a guardar la anterior al recargar.
+let cambiando = false;
+function recargarSinGuardar() { cambiando = true; location.reload(); }
+window.addEventListener("beforeunload", () => { if (!cambiando) save(); });
 </script>
 </body>
 </html>
